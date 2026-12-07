@@ -1,0 +1,39 @@
+#!/bin/bash
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$root"
+
+configuration="${CONFIGURATION:-Release}"
+args=(
+    -workspace "$root/Telegram-Mac.xcworkspace"
+    -scheme Telegram
+    -configuration "$configuration"
+    -derivedDataPath "$root/build/DD"
+    -skipPackagePluginValidation
+    -skipMacroValidation
+    -disableAutomaticPackageResolution
+)
+
+if [ "${XCODE_MAJOR:-0}" -ge 27 ]; then
+    args+=(MACOSX_DEPLOYMENT_TARGET=12.0)
+fi
+
+if [ "${HAS_SIGNING_CERT:-false}" = "true" ]; then
+    args+=(
+        CODE_SIGN_STYLE=Manual
+        "DEVELOPMENT_TEAM=$APPLE_TEAM_ID"
+        "CODE_SIGN_IDENTITY=Apple Development"
+        "PROVISIONING_PROFILE_SPECIFIER="
+    )
+else
+    args+=(CODE_SIGNING_ALLOWED=NO)
+fi
+
+xcodebuild "${args[@]}" build
+
+app_path="$root/build/DD/Build/Products/$configuration/Telegram.app"
+if [ ! -d "$app_path" ]; then
+    echo "Expected app bundle not found at $app_path" >&2
+    exit 1
+fi

@@ -54,3 +54,48 @@ scripts/igram-core-patch.sh check
 
 - 有冲突时这次运行会失败，摘要里列出冲突文件。在本地解决：`git fetch upstream && git merge upstream/master`，修好后推送。
 - 上游改了 `.github/workflows` 时默认令牌推不上去。在仓库页面点一次 Sync fork，或者添加一个 `SYNC_TOKEN` 密钥（对本仓库有 Contents 和 Workflows 写权限的 fine-grained token）。
+
+## 云端构建
+
+`.github/workflows/build.yml` 在 GitHub 托管的 macOS runner（`xcode-27`，Apple Silicon，公开仓库免费）上构建 `Telegram.app`，并运行本地化生成校验与 `LoomTelegram` 流程测试。所有兼容补丁、Xcode 27 调整、签名团队替换和凭据注入都只在 CI 运行时临时应用，不写入仓库源码。
+
+### 触发方式
+
+- 推送到 `master` 或 `ci/**` 分支。
+- 手动触发（`workflow_dispatch`），可指定 `configuration`（`Release` / `Debug`，默认 `Release`）、`telegram_ios_ref`、`loom_ref`。
+- `Sync upstream` 工作流成功后经 `workflow_run` 自动触发（仅当 `master` 出现尚未构建成功的新提交时才实际执行）。
+- 同一分支开启 `concurrency` 并发取消，新提交会自动取消旧运行。
+
+### Secrets 与 Variables 配置
+
+在仓库 Settings ▸ Secrets and variables ▸ Actions 中配置：
+
+| 类型 | 名称 | 说明 |
+|---|---|---|
+| Secret | `MACOS_CERTIFICATE_P12_BASE64` | 从本机钥匙串导出的 `Apple Development` 证书 `.p12` 的 Base64 内容（可本地执行 `base64 -i cert.p12 \| gh secret set MACOS_CERTIFICATE_P12_BASE64`） |
+| Secret | `MACOS_CERTIFICATE_PASSWORD` | 导出 `.p12` 时设置的密码 |
+| Variable | `APPLE_TEAM_ID` | Apple 开发者团队 ID（例如 `DR3D7VMQ32`），CI 会将其替换到两个 entitlements、`Config.swift` 和 `LocalAgentClient.swift` |
+| Secret | `TELEGRAM_API_ID` | 可选；个人 Telegram `api_id`（必须与 `TELEGRAM_API_HASH` 和 `ARTIFACT_PASSWORD` 同时配置） |
+| Secret | `TELEGRAM_API_HASH` | 可选；个人 Telegram `api_hash` |
+| Secret | `ARTIFACT_PASSWORD` | 可选（注入 API 凭据时必填）；设置后产物会以 `7z a -p -mhe=on` 加密为 `.7z` 再上传，避免公开仓库的 artifact 泄露凭据 |
+| Variable | `TELEGRAM_IOS_REF` | 可选；覆盖默认的公开 `Telegram-iOS` 提交哈希 |
+| Variable | `LOOM_REF` | 可选；覆盖默认的 `packages/Loom` 检出策略 |
+
+- **未配置签名证书时**：工作流自动回退为 `CODE_SIGNING_ALLOWED=NO`，仅作为编译验证。未签名或 ad-hoc 签名的应用会被 macOS App Group 容器保护拦截，打开后无法正常读写数据，不能作为正式产物使用。
+- **使用本机相同 Team ID 签名时**：下载的产物可直接沿用本机现有的 `~/Library/Group Containers/<TEAM_ID>.ru.keepcoder.Telegram` 登录会话。
+
+### 下载与运行产物
+
+- 在对应 Actions 运行页面的 **Artifacts** 下载 `IGram-<短sha>-<配置>`（保留 14 天）。
+- 若启用了 `ARTIFACT_PASSWORD`，下载后得到 `.7z` 加密包，先执行 `7z x IGram-*.7z` 解密得到 `.zip`，再解压出 `Telegram.app`。
+- 开发证书签名的产物未经 Apple 公证，首次运行前需去除隔离属性或在 Finder 中右键 ▸ 打开：
+
+```bash
+xattr -dr com.apple.quarantine Telegram.app
+```
+
+### 上游同步与子模块兼容维护
+
+- 上游同步可能会把 `submodules/telegram-ios` 的 gitlink 移动到新的私有 GitLab 提交。CI 会忽略该私有 gitlink，始终从公开的 `TelegramMessenger/Telegram-iOS` 克隆并检出 `TELEGRAM_IOS_REF`（默认 `4334a025cfdfcbf10ed5d98d5f07914797e7c19f`），仅初始化原生库所需的 4 个嵌套子模块（`td`、`dav1d`、`mtproto-engine`、`wallet-engine`），并依次应用 `patches/telegram-ios/public-compat.patch` 与 `patches/telegram-ios/igram-core-hooks.patch`。
+- 当上游 macOS 代码开始依赖更新版 `TelegramCore` 导致云端编译失败时，调高 `TELEGRAM_IOS_REF`，再在对应的公开 `Telegram-iOS` 提交上执行 `scripts/igram-core-patch.sh refresh` 刷新 IGram 钩子补丁，并按需更新 `patches/telegram-ios/public-compat.patch`。
+- 若未指定 `LOOM_REF` 且仓库固定的 `packages/Loom` 提交是 `b4dfc82248e316d1c81fcc5b0c6c8c7fcde54471` 的祖先，CI 会自动检出 `b4dfc822` 以补齐 `.bendsBottom`；等上游将 Loom 升级超过该提交后，此回退会自动失效。

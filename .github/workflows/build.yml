@@ -1,0 +1,231 @@
+name: Build IGram
+
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: Build configuration
+        type: choice
+        default: Release
+        options:
+          - Release
+          - Debug
+      telegram_ios_ref:
+        description: Public Telegram-iOS git ref
+        type: string
+        default: ''
+      loom_ref:
+        description: Loom git ref
+        type: string
+        default: ''
+  push:
+    branches:
+      - master
+      - 'ci/**'
+  workflow_run:
+    workflows:
+      - Sync upstream
+    types:
+      - completed
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: igram-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      should_run: ${{ steps.decide.outputs.should_run }}
+    steps:
+      - name: Decide whether to run
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" != "workflow_run" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$RUN_CONCLUSION" != "success" ]; then
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          head_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq '.object.sha')"
+          existing="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?branch=master&status=completed&conclusion=success&per_page=10" --jq "[.workflow_runs[] | select(.head_sha == \"$head_sha\")] | length")"
+          if [ "$existing" -gt 0 ]; then
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  checks:
+    needs: gate
+    if: needs.gate.outputs.should_run == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'master' || '' }}
+          submodules: false
+
+      - name: Select Xcode
+        run: bash scripts/ci/select-xcode.sh
+
+      - name: Check out Loom
+        env:
+          LOOM_REF: ${{ inputs.loom_ref || vars.LOOM_REF || '' }}
+        run: bash scripts/ci/checkout-submodules.sh --loom-only
+
+      - name: Verify localization generation
+        run: |
+          set -euo pipefail
+          python3 -B tools/l10n gen
+          git diff --exit-code
+
+      - name: Run LoomTelegram flow tests
+        run: swift test --package-path packages/LoomTelegram --filter "IGramSettingsFlowTests|SettingsRootFlowTests"
+
+  build:
+    needs: gate
+    if: needs.gate.outputs.should_run == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 360
+    env:
+      CONFIGURATION: ${{ inputs.configuration || 'Release' }}
+      TELEGRAM_IOS_REF: ${{ inputs.telegram_ios_ref || vars.TELEGRAM_IOS_REF || '4334a025cfdfcbf10ed5d98d5f07914797e7c19f' }}
+      LOOM_REF: ${{ inputs.loom_ref || vars.LOOM_REF || '' }}
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID || secrets.APPLE_TEAM_ID || '' }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'master' || '' }}
+          submodules: false
+
+      - name: Detect signing configuration
+        env:
+          HAS_P12: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 != '' }}
+          HAS_P12_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD != '' }}
+        run: |
+          set -euo pipefail
+          if [ "$HAS_P12" = "true" ]; then
+            if [ "$HAS_P12_PASSWORD" != "true" ] || [ -z "$APPLE_TEAM_ID" ]; then
+              echo "MACOS_CERTIFICATE_PASSWORD and APPLE_TEAM_ID must be set when MACOS_CERTIFICATE_P12_BASE64 is configured" >&2
+              exit 1
+            fi
+            echo "HAS_SIGNING_CERT=true" >> "$GITHUB_ENV"
+          else
+            echo "HAS_SIGNING_CERT=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Select Xcode
+        run: bash scripts/ci/select-xcode.sh --with-metal
+
+      - name: Free disk space
+        run: bash scripts/ci/free-disk.sh
+
+      - name: Check out submodules
+        run: bash scripts/ci/checkout-submodules.sh
+
+      - name: Install build dependencies
+        run: bash scripts/ci/install-deps.sh
+
+      - name: Apply compatibility and IGram patches
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          ARTIFACT_PASSWORD: ${{ secrets.ARTIFACT_PASSWORD }}
+        run: bash scripts/ci/apply-patches.sh
+
+      - name: Compute native frameworks cache key
+        id: fw-cache
+        run: bash scripts/ci/framework-cache-key.sh
+
+      - name: Cache native frameworks
+        uses: actions/cache@v4
+        with:
+          path: |
+            core-xprojects/*/build
+            packages/WalletEngine/wallet_engineFFI.xcframework
+            packages/WalletEngine/Sources/WalletEngineFFI/WalletEngineFFI.swift
+            submodules/Mozjpeg/SharedHeaders
+            submodules/libwebp/SharedHeaders
+            submodules/tgcalls/SharedHeaders
+            submodules/telegram-ios/submodules/MTProtoRustEngine/MTProtoEngineFFI.xcframework
+            third-party/widget-sandbox/packages/nova-engine/NovaEngineFFI.xcframework
+            third-party/widget-sandbox/packages/nova-engine/manifest.sha256
+            third-party/widget-sandbox/packages/nova-engine/BUILD_INFO
+            third-party/twidget/litehtml/html5/LiteHTMLParser.xcframework
+            third-party/twidget/litehtml/html5/LiteHTMLParser.sha256
+          key: ${{ steps.fw-cache.outputs.key }}
+          restore-keys: |
+            ${{ steps.fw-cache.outputs.restore_key }}
+
+      - name: Build native frameworks
+        run: |
+          set -euo pipefail
+          export CMAKE_POLICY_VERSION_MINIMUM=3.5
+          sh scripts/configure_frameworks.sh
+          rm -rf "$HOME/Library/Caches/TelegramCI/Release/FrameworkDerivedData"
+
+      - name: Import signing certificate
+        if: env.HAS_SIGNING_CERT == 'true'
+        env:
+          MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: bash scripts/ci/setup-signing.sh
+
+      - name: Build Telegram.app
+        run: bash scripts/ci/build-app.sh
+
+      - name: Package artifact
+        id: package
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          ARTIFACT_PASSWORD: ${{ secrets.ARTIFACT_PASSWORD }}
+        run: bash scripts/ci/package-artifact.sh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.artifact_name }}
+          path: ${{ steps.package.outputs.artifact_path }}
+          retention-days: 14
+          compression-level: 0
+
+      - name: Clean up signing keychain
+        if: always()
+        run: bash scripts/ci/cleanup-signing.sh
+
+      - name: Write build summary
+        if: always()
+        env:
+          ARTIFACT_NAME: ${{ steps.package.outputs.artifact_name }}
+          ENCRYPTED: ${{ steps.package.outputs.encrypted }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## IGram Cloud Build"
+            echo ""
+            echo "- Configuration: \`$CONFIGURATION\`"
+            echo "- Xcode: \`${XCODE_VERSION:-unknown} (${XCODE_BUILD:-unknown})\`"
+            echo "- Signed: \`${HAS_SIGNING_CERT:-false}\`"
+            echo "- Encrypted artifact: \`${ENCRYPTED:-false}\`"
+            echo "- Artifact: \`${ARTIFACT_NAME:-none}\`"
+            if [ "${HAS_SIGNING_CERT:-false}" != "true" ]; then
+              echo ""
+              echo "> Unsigned build (CODE_SIGNING_ALLOWED=NO) for compile verification only. Configure MACOS_CERTIFICATE_P12_BASE64, MACOS_CERTIFICATE_PASSWORD, and APPLE_TEAM_ID for a usable app."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
