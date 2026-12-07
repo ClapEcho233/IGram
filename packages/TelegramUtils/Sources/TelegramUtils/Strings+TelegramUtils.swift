@@ -147,6 +147,10 @@ enum L {
         static func secondsAgo(_ p1: Int) -> String { Localization.translate(key: "FormattedDate.SecondsAgo_other", pluralHashes: .init(zeroHolder: 0x8702ee6718ef5afb, zero: 0x51bfbd0314eefa7f, one: 0xdeb1ac52a554048e, two: 0x986e9fd1e04e69c1, few: 0x064357b4c80d95b6, many: 0x345731df55172eaa, other: 0x9fa5d21aae0f6a42), [p1]) }
     }
 
+    enum iGram {
+        static var menuGhostMode: String { Localization.translate(key: "IGram.Menu.GhostMode", hash: 0x6c8f5d7243d1817f) }
+    }
+
     enum lastSeen {
         static func hoursAgo(_ p1: Int) -> String { Localization.translate(key: "LastSeen.HoursAgo_other", pluralHashes: .init(zeroHolder: 0x3d2ec8d8f4b17a8f, zero: 0xa5901344a132728f, one: 0x369bff51a232a23d, two: 0x5a587f245c2d5a00, few: 0xe4378de56e669e4b, many: 0x2e38a8a258d78b99, other: 0x86a0ff5f4ee6a005), [p1]) }
     }

@@ -18,6 +18,7 @@ public enum IGramRuntime {
             IGramEditHistory.shared.record(mediaBoxBasePath: mediaBoxBasePath, version: version)
         }
         apply(IGramSettings.shared.current)
+        IGramGhostMenu.shared.install()
         settingsDisposable.set((IGramSettings.shared.signal |> deliverOnMainQueue).start(next: { state in
             apply(state)
         }))
@@ -27,7 +28,8 @@ public enum IGramRuntime {
         IGramCoreHooks.shared.setConfiguration(.init(
             keepsRemotelyDeletedMessages: state.saveDeletedMessages,
             sendsInputActivities: state.sendTypingStatus,
-            recordsEdits: state.saveEditsHistory
+            recordsEdits: state.saveEditsHistory,
+            schedulesMessages: state.sendsAsScheduledMessages
         ))
         let timeStyle: DateFormatter.Style = state.showMessageSeconds ? .medium : .short
         if DateSelectorUtil.chatDateFormatter.timeStyle != timeStyle {
@@ -65,12 +67,42 @@ public enum IGramGhost {
         return IGramSettings.shared.current.sendReadStories
     }
 
+    public static var asksBeforeOpeningStory: Bool {
+        return IGramSettings.shared.current.asksBeforeOpeningStory
+    }
+
+    public static func stopSendingStoryViews() {
+        IGramSettings.shared.update { $0.sendReadStories = false }
+    }
+
+    public static var isActive: Bool {
+        return IGramSettings.shared.current.isGhostModeActive
+    }
+
+    public static func toggle() {
+        IGramSettings.shared.update { $0.setGhostMode(!$0.isGhostModeActive) }
+    }
+
     public static var hidesAds: Bool {
         return IGramSettings.shared.current.disableAds
     }
 
     public static var hidesStories: Bool {
         return IGramSettings.shared.current.disableStories
+    }
+
+    public static func whileReadingMessages(_ install: @escaping () -> Disposable) -> Disposable {
+        let installed = MetaDisposable()
+        let settings = (IGramSettings.shared.signal
+        |> map { $0.sendReadMessages }
+        |> distinctUntilChanged
+        |> deliverOnMainQueue).start(next: { sends in
+            installed.set(sends ? install() : nil)
+        })
+        return ActionDisposable {
+            settings.dispose()
+            installed.dispose()
+        }
     }
 
     public static func onlinePresence(_ allowed: Bool) -> Signal<Bool, NoError> {
@@ -90,20 +122,55 @@ public enum IGramGhost {
         let engine = context.engine
         return (account.pendingMessageManager.deliveredMessageEvents(peerId: peerId)
         |> deliverOnMainQueue).start(next: { delivered in
-            let sent = delivered.filter { !$0.isPendingProcessing }
-            guard let last = sent.last else { return }
+            guard delivered.contains(where: { !$0.isPendingProcessing }) else { return }
             let settings = IGramSettings.shared.current
             if settings.sendOfflineAfterOnline || !settings.sendOnlinePackets {
                 _ = igramSendOfflinePresence(account: account).start()
             }
             if !settings.sendReadMessages && settings.markReadAfterAction && threadId == nil {
-                _ = (engine.data.get(TelegramEngine.EngineData.Item.Messages.Message(id: last.id))
-                |> mapToSignal { message -> Signal<Void, NoError> in
-                    guard let message else { return .complete() }
-                    return engine.messages.applyMaxReadIndexInteractively(index: message.index)
-                }).start()
+                _ = engine.messages.applyMaxReadIndexInteractively(index: MessageIndex.upperBound(peerId: peerId, namespace: Namespaces.Message.Cloud)).start()
             }
         })
+    }
+}
+
+private final class IGramGhostMenuItem: NSMenuItem {
+    override var title: String {
+        get { return L.iGram.menuGhostMode }
+        set { super.title = newValue }
+    }
+}
+
+final class IGramGhostMenu: NSObject {
+    static let shared = IGramGhostMenu()
+
+    private var item: NSMenuItem?
+    private var launchObserver: NSObjectProtocol?
+    private let stateDisposable = MetaDisposable()
+
+    func install() {
+        self.launchObserver = NotificationCenter.default.addObserver(forName: NSApplication.didFinishLaunchingNotification, object: nil, queue: .main, using: { [weak self] _ in
+            self?.insert()
+        })
+    }
+
+    private func insert() {
+        guard self.item == nil, let menu = NSApp?.mainMenu?.item(at: 0)?.submenu else {
+            return
+        }
+        let item = IGramGhostMenuItem(title: L.iGram.menuGhostMode, action: #selector(self.toggle(_:)), keyEquivalent: "g")
+        item.keyEquivalentModifierMask = [.command, .shift]
+        item.target = self
+        let preferences = menu.items.firstIndex(where: { $0.action == NSSelectorFromString("preferencesAction:") })
+        menu.insertItem(item, at: preferences.map { $0 + 1 } ?? min(1, menu.items.count))
+        self.item = item
+        self.stateDisposable.set((IGramSettings.shared.signal |> deliverOnMainQueue).start(next: { [weak self] state in
+            self?.item?.state = state.isGhostModeActive ? .on : .off
+        }))
+    }
+
+    @objc private func toggle(_ sender: Any?) {
+        IGramGhost.toggle()
     }
 }
 

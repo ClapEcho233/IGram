@@ -6,7 +6,7 @@ meta swipeBackUsesDistanceThreshold = true
 
 import igramSettings
 
-state data = ["ready": false, "ghost": false, "sendReadMessages": true, "sendReadStories": true, "sendOnlinePackets": true, "sendTypingStatus": true, "sendOfflineAfterOnline": false, "markReadAfterAction": true, "saveDeletedMessages": true, "saveEditsHistory": true, "deletedMark": "", "streamerMode": false, "showMessageSeconds": false, "disableAds": true, "disableStories": false, "localPremium": false] from igramSettings.state()
+state data = ["ready": false, "ghost": false, "sendReadMessages": true, "sendReadStories": true, "sendOnlinePackets": true, "sendTypingStatus": true, "sendOfflineAfterOnline": false, "markReadAfterAction": true, "useScheduledMessages": false, "alertBeforeOpeningStory": false, "saveDeletedMessages": true, "saveEditsHistory": true, "deletedMark": "", "streamerMode": false, "showMessageSeconds": false, "disableAds": true, "disableStories": false, "localPremium": false] from igramSettings.state()
 
 on toggle(id) { igramSettings.toggle(id) }
 
@@ -34,6 +34,15 @@ SettingsScreen {
                 SwitchRow(title: l10n("IGram.Settings.Ghost.MarkReadAfterAction"), on: data.markReadAfterAction, id: "markReadAfterAction")
             }
         }
+        SectionGap().frame(height: 16)
+        Card {
+            SwitchRow(title: l10n("IGram.Settings.Ghost.Scheduled"), on: data.useScheduledMessages, id: "useScheduledMessages")
+            if data.sendReadStories {
+                RowSeparator()
+                SwitchRow(title: l10n("IGram.Settings.Ghost.StoryAlert"), on: data.alertBeforeOpeningStory, id: "alertBeforeOpeningStory")
+            }
+        }
+        Footer(text: l10n("IGram.Settings.Ghost.ExtraFooter"))
         SectionGap().frame(height: 16)
         Header(text: l10n("IGram.Settings.History.Header"))
         Card {

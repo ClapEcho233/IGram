@@ -8,6 +8,8 @@ public struct IGramSettingsState: Codable, Equatable {
     public var sendTypingStatus: Bool = true
     public var sendOfflineAfterOnline: Bool = false
     public var markReadAfterAction: Bool = true
+    public var useScheduledMessages: Bool = false
+    public var alertBeforeOpeningStory: Bool = false
     public var saveDeletedMessages: Bool = true
     public var saveEditsHistory: Bool = true
     public var deletedMark: String = IGramSettingsState.defaultDeletedMark
@@ -33,6 +35,8 @@ public struct IGramSettingsState: Codable, Equatable {
         self.sendTypingStatus = value(.sendTypingStatus, fallback.sendTypingStatus)
         self.sendOfflineAfterOnline = value(.sendOfflineAfterOnline, fallback.sendOfflineAfterOnline)
         self.markReadAfterAction = value(.markReadAfterAction, fallback.markReadAfterAction)
+        self.useScheduledMessages = value(.useScheduledMessages, fallback.useScheduledMessages)
+        self.alertBeforeOpeningStory = value(.alertBeforeOpeningStory, fallback.alertBeforeOpeningStory)
         self.saveDeletedMessages = value(.saveDeletedMessages, fallback.saveDeletedMessages)
         self.saveEditsHistory = value(.saveEditsHistory, fallback.saveEditsHistory)
         self.deletedMark = value(.deletedMark, fallback.deletedMark)
@@ -45,6 +49,14 @@ public struct IGramSettingsState: Codable, Equatable {
 
     public var isGhostModeActive: Bool {
         return !self.sendReadMessages && !self.sendReadStories && !self.sendOnlinePackets && !self.sendTypingStatus
+    }
+
+    public var sendsAsScheduledMessages: Bool {
+        return self.useScheduledMessages && self.isGhostModeActive
+    }
+
+    public var asksBeforeOpeningStory: Bool {
+        return self.alertBeforeOpeningStory && self.sendReadStories
     }
 
     public var isGhostModePartial: Bool {

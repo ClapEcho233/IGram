@@ -401,6 +401,7 @@ enum L {
         static var settingsCleanUpFooter: String { Localization.translate(key: "IGram.Settings.CleanUp.Footer", hash: 0xf1e812388a670272) }
         static var settingsCleanUpHeader: String { Localization.translate(key: "IGram.Settings.CleanUp.Header", hash: 0x7b15c1ac532e8fa9) }
         static var settingsCleanUpLocalPremium: String { Localization.translate(key: "IGram.Settings.CleanUp.LocalPremium", hash: 0x7bef35ff155ca732) }
+        static var settingsGhostExtraFooter: String { Localization.translate(key: "IGram.Settings.Ghost.ExtraFooter", hash: 0xd8f2334c2a6b3f54) }
         static var settingsGhostFooter: String { Localization.translate(key: "IGram.Settings.Ghost.Footer", hash: 0x260bd806e9815ad3) }
         static var settingsGhostHeader: String { Localization.translate(key: "IGram.Settings.Ghost.Header", hash: 0x763e2ad0e3035e32) }
         static var settingsGhostMarkReadAfterAction: String { Localization.translate(key: "IGram.Settings.Ghost.MarkReadAfterAction", hash: 0x468238fd1f54884b) }
@@ -408,6 +409,8 @@ enum L {
         static var settingsGhostOnline: String { Localization.translate(key: "IGram.Settings.Ghost.Online", hash: 0x378b92b42a63cbed) }
         static var settingsGhostReadMessages: String { Localization.translate(key: "IGram.Settings.Ghost.ReadMessages", hash: 0x1d1c702a0a8d4fa2) }
         static var settingsGhostReadStories: String { Localization.translate(key: "IGram.Settings.Ghost.ReadStories", hash: 0x310bae81f0ff6729) }
+        static var settingsGhostScheduled: String { Localization.translate(key: "IGram.Settings.Ghost.Scheduled", hash: 0xd97bb0de9ebbe7b2) }
+        static var settingsGhostStoryAlert: String { Localization.translate(key: "IGram.Settings.Ghost.StoryAlert", hash: 0x14f3927924d09a9a) }
         static var settingsGhostToggle: String { Localization.translate(key: "IGram.Settings.Ghost.Toggle", hash: 0xd42baec650d12c11) }
         static var settingsGhostTyping: String { Localization.translate(key: "IGram.Settings.Ghost.Typing", hash: 0x5d271912bf84ae42) }
         static func settingsHistoryFooter(_ p1: String) -> String { Localization.translate(key: "IGram.Settings.History.Footer", hash: 0x93ed6f451d26c900, [p1]) }

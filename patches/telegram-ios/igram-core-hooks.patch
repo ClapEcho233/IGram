@@ -1,9 +1,9 @@
 diff --git a/submodules/TelegramCore/Sources/IGram/IGramCoreHooks.swift b/submodules/TelegramCore/Sources/IGram/IGramCoreHooks.swift
 new file mode 100644
-index 0000000000..9c30f4ec52
+index 0000000000..a3f2f5c927
 --- /dev/null
 +++ b/submodules/TelegramCore/Sources/IGram/IGramCoreHooks.swift
-@@ -0,0 +1,138 @@
+@@ -0,0 +1,183 @@
 +import Foundation
 +import Postbox
 +import SwiftSignalKit
@@ -25,15 +25,19 @@ index 0000000000..9c30f4ec52
 +        public var keepsRemotelyDeletedMessages: Bool
 +        public var sendsInputActivities: Bool
 +        public var recordsEdits: Bool
++        public var schedulesMessages: Bool
 +
-+        public init(keepsRemotelyDeletedMessages: Bool, sendsInputActivities: Bool, recordsEdits: Bool) {
++        public init(keepsRemotelyDeletedMessages: Bool, sendsInputActivities: Bool, recordsEdits: Bool, schedulesMessages: Bool = false) {
 +            self.keepsRemotelyDeletedMessages = keepsRemotelyDeletedMessages
 +            self.sendsInputActivities = sendsInputActivities
 +            self.recordsEdits = recordsEdits
++            self.schedulesMessages = schedulesMessages
 +        }
 +    }
 +
 +    public static let shared = IGramCoreHooks()
++
++    public static let scheduledSendDelay: Int32 = 12
 +
 +    private let lock = NSLock()
 +    private var configurationValue = Configuration(keepsRemotelyDeletedMessages: false, sendsInputActivities: true, recordsEdits: false)
@@ -112,6 +116,47 @@ index 0000000000..9c30f4ec52
 +        return ids.filter { !kept.contains($0) }
 +    }
 +
++    func scheduledForGhostMode(transaction: Transaction, account: Account, peerId: PeerId, messages: [(Bool, EnqueueMessage)]) -> [(Bool, EnqueueMessage)] {
++        guard self.configuration.schedulesMessages, !messages.isEmpty, peerId.namespace != Namespaces.Peer.SecretChat, peerId != account.peerId else {
++            return messages
++        }
++        if let user = transaction.getPeer(peerId) as? TelegramUser, user.botInfo != nil {
++            return messages
++        }
++        guard messages.allSatisfy({ self.canSendAsScheduled($0.1) }) else {
++            return messages
++        }
++        let scheduleTime = Int32(account.network.context.globalTime()) + IGramCoreHooks.scheduledSendDelay
++        return messages.map { transformed, message in
++            return (transformed, message.withUpdatedAttributes { attributes in
++                return attributes + [OutgoingScheduleInfoMessageAttribute(scheduleTime: scheduleTime, repeatPeriod: nil)]
++            })
++        }
++    }
++
++    private func canSendAsScheduled(_ message: EnqueueMessage) -> Bool {
++        for attribute in message.attributes {
++            if attribute is OutgoingScheduleInfoMessageAttribute || attribute is OutgoingQuickReplyMessageAttribute || attribute is PaidStarsMessageAttribute || attribute is SuggestedPostMessageAttribute {
++                return false
++            }
++        }
++        switch message {
++        case .forward:
++            return true
++        case let .message(_, _, _, mediaReference, _, _, _, _, _, _):
++            guard let media = mediaReference?.media else {
++                return true
++            }
++            if let file = media as? TelegramMediaFile {
++                return file.fileId.namespace == Namespaces.Media.CloudFile
++            }
++            if let image = media as? TelegramMediaImage {
++                return image.imageId.namespace == Namespaces.Media.CloudImage
++            }
++            return media is TelegramMediaMap || media is TelegramMediaContact || media is TelegramMediaDice || media is TelegramMediaPoll || media is TelegramMediaWebpage
++        }
++    }
++
 +    func noteRemoteEdit(transaction: Transaction, mediaBox: MediaBox, id: MessageId, updated: StoreMessage) {
 +        guard self.configuration.recordsEdits, let observer = self.editObserver, let previous = transaction.getMessage(id) else {
 +            return
@@ -142,6 +187,18 @@ index 0000000000..9c30f4ec52
 +    }
 +    |> ignoreValues
 +}
+diff --git a/submodules/TelegramCore/Sources/PendingMessages/EnqueueMessage.swift b/submodules/TelegramCore/Sources/PendingMessages/EnqueueMessage.swift
+index 3c5082c58c..e82ec7db01 100644
+--- a/submodules/TelegramCore/Sources/PendingMessages/EnqueueMessage.swift
++++ b/submodules/TelegramCore/Sources/PendingMessages/EnqueueMessage.swift
+@@ -915,6 +915,7 @@ public func resendMessages(account: Account, messageIds: [MessageId]) -> Signal<
+ }
+ 
+ func enqueueMessages(transaction: Transaction, account: Account, peerId: PeerId, messages: [(Bool, EnqueueMessage)], disableAutoremove: Bool = false, transformGroupingKeysWithPeerId: Bool = false) -> [MessageId?] {
++    let messages = IGramCoreHooks.shared.scheduledForGhostMode(transaction: transaction, account: account, peerId: peerId, messages: messages)
+     /**
+      * If it is a support account, mark messages as read here as they are
+      * not marked as read when chat is opened.
 diff --git a/submodules/TelegramCore/Sources/State/ManagedLocalInputActivities.swift b/submodules/TelegramCore/Sources/State/ManagedLocalInputActivities.swift
 index e8e08874bb..0838efc53f 100644
 --- a/submodules/TelegramCore/Sources/State/ManagedLocalInputActivities.swift

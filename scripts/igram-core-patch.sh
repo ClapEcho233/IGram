@@ -8,6 +8,7 @@ files=(
   submodules/TelegramCore/Sources/IGram/IGramCoreHooks.swift
   submodules/TelegramCore/Sources/State/Sync/StateReplay+Messages.swift
   submodules/TelegramCore/Sources/State/ManagedLocalInputActivities.swift
+  submodules/TelegramCore/Sources/PendingMessages/EnqueueMessage.swift
 )
 
 is_applied() {

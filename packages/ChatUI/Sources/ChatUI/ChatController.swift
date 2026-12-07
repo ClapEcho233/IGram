@@ -8823,7 +8823,8 @@ open class ChatController<Context: AccountContextProtocol>: TelegramGenericViewC
                     return
                 }
                 self.installedInteractiveReadingKey = key
-                self.interactiveReadingDisposable.set(IGramGhost.sendsReadMessages ? context.engine.messages.installInteractiveReadMessagesAction(peerId: chatInteraction.peerId, threadId: self.chatLocation.threadId) : nil)
+                let readEngine = self.context.engine, readPeerId = self.chatInteraction.peerId, readThreadId = self.chatLocation.threadId
+                self.interactiveReadingDisposable.set(IGramGhost.whileReadingMessages { readEngine.messages.installInteractiveReadMessagesAction(peerId: readPeerId, threadId: readThreadId) })
 
                 let visibleMessageRange = self.visibleMessageRange
                 self.interactiveReadReactionsDisposable.set(context.engine.messages.installInteractiveReadReactionsAction(peerId: chatInteraction.peerId, getVisibleRange: {

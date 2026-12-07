@@ -19,6 +19,8 @@ enum IGramSettingsLoomLibrary {
             "sendTypingStatus": .bool(state.sendTypingStatus),
             "sendOfflineAfterOnline": .bool(state.sendOfflineAfterOnline),
             "markReadAfterAction": .bool(state.markReadAfterAction),
+            "useScheduledMessages": .bool(state.useScheduledMessages),
+            "alertBeforeOpeningStory": .bool(state.alertBeforeOpeningStory),
             "saveDeletedMessages": .bool(state.saveDeletedMessages),
             "saveEditsHistory": .bool(state.saveEditsHistory),
             "deletedMark": .string(state.deletedMark),
@@ -40,6 +42,8 @@ enum IGramSettingsLoomLibrary {
         case "sendTypingStatus": state.sendTypingStatus.toggle()
         case "sendOfflineAfterOnline": state.sendOfflineAfterOnline.toggle()
         case "markReadAfterAction": state.markReadAfterAction.toggle()
+        case "useScheduledMessages": state.useScheduledMessages.toggle()
+        case "alertBeforeOpeningStory": state.alertBeforeOpeningStory.toggle()
         case "saveDeletedMessages": state.saveDeletedMessages.toggle()
         case "saveEditsHistory": state.saveEditsHistory.toggle()
         case "streamerMode": state.streamerMode.toggle()

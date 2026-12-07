@@ -6,9 +6,11 @@ IGram 是 [telegram-macos](https://github.com/TelegramMessenger/telegram-macos) 
 
 | 分组 | 功能 | 默认 |
 |---|---|---|
-| 幽灵模式 | 一键开关，或分别控制：已读回执、故事已看、在线状态、“正在输入”和上传状态 | 关 |
+| 幽灵模式 | 一键开关，或分别控制：已读回执（含语音、视频消息的“已听”）、故事已看、在线状态、“正在输入”和上传状态。菜单 Telegram ▸ 幽灵模式（⇧⌘G）也能开关 | 关 |
 | | 发送消息后立即下线 | 关 |
 | | 幽灵模式下回复时把该聊天标为已读 | 开 |
+| | 以定时消息发送：幽灵模式全开时，文字、贴纸和转发作为 12 秒后的定时消息发出，不显示在线；需要上传的新图片、视频和文件照常发送 | 关 |
+| | 打开故事前询问（发送故事已看时） | 关 |
 | 消息记录 | 保留别人删除的消息，时间旁显示 🧹 | 开 |
 | | 保留编辑记录，右键已编辑的消息 ▸ 编辑记录 | 开 |
 | 外观 | 消息时间显示秒 | 关 |
@@ -34,7 +36,7 @@ IGram 是 [telegram-macos](https://github.com/TelegramMessenger/telegram-macos) 
 
 ## TelegramCore 补丁
 
-防撤回、编辑记录和屏蔽“正在输入”需要改 TelegramCore，而它在 `submodules/telegram-ios` 子模块里，不能提交到本仓库。所以这部分以补丁形式保存：
+防撤回、编辑记录、屏蔽“正在输入”和以定时消息发送需要改 TelegramCore，而它在 `submodules/telegram-ios` 子模块里，不能提交到本仓库。所以这部分以补丁形式保存：
 
 ```bash
 scripts/igram-core-patch.sh apply

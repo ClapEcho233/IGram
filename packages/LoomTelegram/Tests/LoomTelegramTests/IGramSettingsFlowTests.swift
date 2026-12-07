@@ -31,12 +31,12 @@ final class IGramSettingsFlowTests: XCTestCase {
         runtime.perform(action: try XCTUnwrap(row.style.onTap), on: row)
     }
 
-    private static func state(sendReadMessages: Bool = true, deletedMark: String = "🧹") -> Value {
-        var fields: [String: Value] = ["ready": .bool(true), "ghost": .bool(false), "sendReadMessages": .bool(sendReadMessages), "deletedMark": .string(deletedMark)]
-        for key in ["sendReadStories", "sendOnlinePackets", "sendTypingStatus", "markReadAfterAction", "saveDeletedMessages", "saveEditsHistory", "disableAds"] {
+    private static func state(sendReadMessages: Bool = true, sendReadStories: Bool = true, deletedMark: String = "🧹") -> Value {
+        var fields: [String: Value] = ["ready": .bool(true), "ghost": .bool(false), "sendReadMessages": .bool(sendReadMessages), "sendReadStories": .bool(sendReadStories), "deletedMark": .string(deletedMark)]
+        for key in ["sendOnlinePackets", "sendTypingStatus", "markReadAfterAction", "saveDeletedMessages", "saveEditsHistory", "disableAds"] {
             fields[key] = .bool(true)
         }
-        for key in ["sendOfflineAfterOnline", "streamerMode", "showMessageSeconds", "disableStories", "localPremium"] {
+        for key in ["sendOfflineAfterOnline", "useScheduledMessages", "alertBeforeOpeningStory", "streamerMode", "showMessageSeconds", "disableStories", "localPremium"] {
             fields[key] = .bool(false)
         }
         return .record(fields)
@@ -83,19 +83,22 @@ final class IGramSettingsFlowTests: XCTestCase {
         let runtime = try runtime(h, "settings.igram")
         XCTAssertEqual(ids(runtime), [])
         h.push?(Self.state())
-        XCTAssertEqual(ids(runtime), ["ghost", "sendReadMessages", "sendReadStories", "sendOnlinePackets", "sendTypingStatus", "sendOfflineAfterOnline", "saveDeletedMessages", "saveEditsHistory", "showMessageSeconds", "streamerMode", "disableAds", "disableStories", "localPremium", "reset"])
+        XCTAssertEqual(ids(runtime), ["ghost", "sendReadMessages", "sendReadStories", "sendOnlinePackets", "sendTypingStatus", "sendOfflineAfterOnline", "useScheduledMessages", "alertBeforeOpeningStory", "saveDeletedMessages", "saveEditsHistory", "showMessageSeconds", "streamerMode", "disableAds", "disableStories", "localPremium", "reset"])
         h.push?(Self.state(sendReadMessages: false))
         XCTAssertEqual(ids(runtime).firstIndex(of: "markReadAfterAction"), ids(runtime).firstIndex(of: "sendOfflineAfterOnline").map { $0 + 1 })
+        h.push?(Self.state(sendReadStories: false))
+        XCTAssertFalse(ids(runtime).contains("alertBeforeOpeningStory"))
+        XCTAssertTrue(ids(runtime).contains("useScheduledMessages"))
     }
 
     func testTapsCallTheLibrary() throws {
         let h = Harness()
         let runtime = try runtime(h, "settings.igram")
         h.push?(Self.state())
-        for id in ["ghost", "sendTypingStatus", "saveDeletedMessages", "streamerMode", "localPremium", "reset"] {
+        for id in ["ghost", "sendTypingStatus", "useScheduledMessages", "alertBeforeOpeningStory", "saveDeletedMessages", "streamerMode", "localPremium", "reset"] {
             try tap(runtime, id)
         }
-        XCTAssertEqual(h.calls, ["toggle ghost", "toggle sendTypingStatus", "toggle saveDeletedMessages", "toggle streamerMode", "toggle localPremium", "reset"])
+        XCTAssertEqual(h.calls, ["toggle ghost", "toggle sendTypingStatus", "toggle useScheduledMessages", "toggle alertBeforeOpeningStory", "toggle saveDeletedMessages", "toggle streamerMode", "toggle localPremium", "reset"])
     }
 
     func testEditHistoryListsNewestVersionFirst() throws {
