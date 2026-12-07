@@ -1,0 +1,186 @@
+diff --git a/submodules/TelegramCore/Sources/IGram/IGramCoreHooks.swift b/submodules/TelegramCore/Sources/IGram/IGramCoreHooks.swift
+new file mode 100644
+index 0000000000..9c30f4ec52
+--- /dev/null
++++ b/submodules/TelegramCore/Sources/IGram/IGramCoreHooks.swift
+@@ -0,0 +1,138 @@
++import Foundation
++import Postbox
++import SwiftSignalKit
++internal import TelegramApi
++
++public extension LocalMessageTags {
++    static let IGramRemotelyDeleted = LocalMessageTags(rawValue: 1 << 24)
++}
++
++public struct IGramEditedMessageVersion {
++    public let messageId: MessageId
++    public let text: String
++    public let date: Int32
++    public let replacedAt: Int32
++}
++
++public final class IGramCoreHooks {
++    public struct Configuration: Equatable {
++        public var keepsRemotelyDeletedMessages: Bool
++        public var sendsInputActivities: Bool
++        public var recordsEdits: Bool
++
++        public init(keepsRemotelyDeletedMessages: Bool, sendsInputActivities: Bool, recordsEdits: Bool) {
++            self.keepsRemotelyDeletedMessages = keepsRemotelyDeletedMessages
++            self.sendsInputActivities = sendsInputActivities
++            self.recordsEdits = recordsEdits
++        }
++    }
++
++    public static let shared = IGramCoreHooks()
++
++    private let lock = NSLock()
++    private var configurationValue = Configuration(keepsRemotelyDeletedMessages: false, sendsInputActivities: true, recordsEdits: false)
++    private var editObserverValue: ((String, IGramEditedMessageVersion) -> Void)?
++
++    private init() {}
++
++    public var configuration: Configuration {
++        self.lock.lock()
++        defer { self.lock.unlock() }
++        return self.configurationValue
++    }
++
++    public func setConfiguration(_ configuration: Configuration) {
++        self.lock.lock()
++        self.configurationValue = configuration
++        self.lock.unlock()
++    }
++
++    public func setEditObserver(_ observer: ((String, IGramEditedMessageVersion) -> Void)?) {
++        self.lock.lock()
++        self.editObserverValue = observer
++        self.lock.unlock()
++    }
++
++    private var editObserver: ((String, IGramEditedMessageVersion) -> Void)? {
++        self.lock.lock()
++        defer { self.lock.unlock() }
++        return self.editObserverValue
++    }
++
++    private func keepsRemotelyDeleted(_ message: Message) -> Bool {
++        return message.id.namespace == Namespaces.Message.Cloud
++    }
++
++    private func markRemotelyDeleted(transaction: Transaction, id: MessageId) {
++        transaction.updateMessage(id, update: { currentMessage in
++            if currentMessage.localTags.contains(.IGramRemotelyDeleted) {
++                return .skip
++            }
++            var localTags = currentMessage.localTags
++            localTags.insert(.IGramRemotelyDeleted)
++            return .update(StoreMessage(id: currentMessage.id, customStableId: nil, globallyUniqueId: currentMessage.globallyUniqueId, groupingKey: currentMessage.groupingKey, threadId: currentMessage.threadId, timestamp: currentMessage.timestamp, flags: StoreMessageFlags(currentMessage.flags), tags: currentMessage.tags, globalTags: currentMessage.globalTags, localTags: localTags, forwardInfo: currentMessage.forwardInfo.flatMap(StoreMessageForwardInfo.init), authorId: currentMessage.author?.id, text: currentMessage.text, attributes: currentMessage.attributes, media: currentMessage.media))
++        })
++    }
++
++    func remainingRemoteDeletions(transaction: Transaction, ids: [MessageId]) -> [MessageId] {
++        guard self.configuration.keepsRemotelyDeletedMessages else {
++            return ids
++        }
++        var remaining: [MessageId] = []
++        for id in ids {
++            if let message = transaction.getMessage(id), self.keepsRemotelyDeleted(message) {
++                self.markRemotelyDeleted(transaction: transaction, id: id)
++            } else {
++                remaining.append(id)
++            }
++        }
++        return remaining
++    }
++
++    func remainingRemoteGlobalDeletions(transaction: Transaction, ids: [Int32]) -> [Int32] {
++        guard self.configuration.keepsRemotelyDeletedMessages else {
++            return ids
++        }
++        var kept = Set<Int32>()
++        for id in transaction.messageIdsForGlobalIds(ids) {
++            if let message = transaction.getMessage(id), self.keepsRemotelyDeleted(message) {
++                self.markRemotelyDeleted(transaction: transaction, id: id)
++                kept.insert(id.id)
++            }
++        }
++        if kept.isEmpty {
++            return ids
++        }
++        return ids.filter { !kept.contains($0) }
++    }
++
++    func noteRemoteEdit(transaction: Transaction, mediaBox: MediaBox, id: MessageId, updated: StoreMessage) {
++        guard self.configuration.recordsEdits, let observer = self.editObserver, let previous = transaction.getMessage(id) else {
++            return
++        }
++        guard previous.text != updated.text else {
++            return
++        }
++        var previousDate = previous.timestamp
++        for attribute in previous.attributes {
++            if let attribute = attribute as? EditedMessageAttribute {
++                previousDate = attribute.date
++            }
++        }
++        var replacedAt = Int32(Date().timeIntervalSince1970)
++        for attribute in updated.attributes {
++            if let attribute = attribute as? EditedMessageAttribute {
++                replacedAt = attribute.date
++            }
++        }
++        observer(mediaBox.basePath, IGramEditedMessageVersion(messageId: id, text: previous.text, date: previousDate, replacedAt: replacedAt))
++    }
++}
++
++public func igramSendOfflinePresence(account: Account) -> Signal<Never, NoError> {
++    return account.network.request(Api.functions.account.updateStatus(offline: .boolTrue))
++    |> `catch` { _ -> Signal<Api.Bool, NoError> in
++        return .complete()
++    }
++    |> ignoreValues
++}
+diff --git a/submodules/TelegramCore/Sources/State/ManagedLocalInputActivities.swift b/submodules/TelegramCore/Sources/State/ManagedLocalInputActivities.swift
+index e8e08874bb..0838efc53f 100644
+--- a/submodules/TelegramCore/Sources/State/ManagedLocalInputActivities.swift
++++ b/submodules/TelegramCore/Sources/State/ManagedLocalInputActivities.swift
+@@ -142,6 +142,9 @@ private func actionFromActivity(_ activity: PeerInputActivity?) -> Api.SendMessa
+ }
+ 
+ private func requestActivity(postbox: Postbox, network: Network, accountPeerId: PeerId, peerId: PeerId, threadId: Int64?, activity: PeerInputActivity?) -> Signal<Void, NoError> {
++    if !IGramCoreHooks.shared.configuration.sendsInputActivities {
++        return .complete()
++    }
+     return postbox.transaction { transaction -> Signal<Void, NoError> in
+         if let peer = transaction.getPeer(peerId) {
+             if peerId == accountPeerId {
+diff --git a/submodules/TelegramCore/Sources/State/Sync/StateReplay+Messages.swift b/submodules/TelegramCore/Sources/State/Sync/StateReplay+Messages.swift
+index 5244f7b51f..d31b8f21d2 100644
+--- a/submodules/TelegramCore/Sources/State/Sync/StateReplay+Messages.swift
++++ b/submodules/TelegramCore/Sources/State/Sync/StateReplay+Messages.swift
+@@ -325,6 +325,7 @@ extension ReplayContext {
+     }
+     
+     func applyDeleteMessagesWithGlobalIds(_ ids: [Int32]) {
++        let ids = IGramCoreHooks.shared.remainingRemoteGlobalDeletions(transaction: transaction, ids: ids)
+         // An id that names no stored message names no chat: the counters that could count it are forgotten.
+         let attributed = transaction.messageIdsForGlobalIds(ids).count
+         var resourceIds: [MediaResourceId] = []
+@@ -341,6 +342,7 @@ extension ReplayContext {
+     }
+     
+     func applyDeleteMessages(_ ids: [MessageId]) {
++        let ids = IGramCoreHooks.shared.remainingRemoteDeletions(transaction: transaction, ids: ids)
+         _internal_deleteMessages(transaction: transaction, mediaBox: mediaBox, ids: ids, manualAddMessageThreadStatsDifference: { id, add, remove in
+             self.addMessageThreadStatsDifference(threadKey: id, remove: remove, addedMessagePeer: nil, addedMessageId: nil, isOutgoing: false)
+         })
+@@ -361,6 +363,7 @@ extension ReplayContext {
+     }
+     
+     func applyEditMessage(_ id: MessageId, _ message: StoreMessage) {
++        IGramCoreHooks.shared.noteRemoteEdit(transaction: transaction, mediaBox: mediaBox, id: id, updated: message)
+         var generatedEvent: (reactionAuthor: Peer, reaction: MessageReaction.Reaction, message: Message, timestamp: Int32)?
+         transaction.updateMessage(id, update: { previousMessage in
+             let peers: [PeerId:Peer] = previousMessage.peers.reduce([:], { current, value in

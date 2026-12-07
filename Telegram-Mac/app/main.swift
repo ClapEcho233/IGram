@@ -12,6 +12,7 @@ import SharedCore
 import LocalAnimations
 import TelegramMediaResources
 import MediaDecodeXPC
+import TelegramUtils
 #if !APP_STORE
 import SettingsUI
 
@@ -60,6 +61,7 @@ installInputDataUIHooks()
 installTooltipBodyHooks()
 installFeatureNavigationHooks()
 installLoomScreens()
+IGramRuntime.install()
 installLoomUpdates()
 installAppActions()
 installLocalAgentHooks()

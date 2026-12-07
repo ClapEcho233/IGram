@@ -33,6 +33,7 @@ enum SettingsRootAction {
     case bot(AttachMenuBot)
     case proxy
     case general
+    case igram
     case notifications
     case privacy(AccountPrivacySettings?, TwoStepVeriticationAccessConfiguration?)
     case data
@@ -66,6 +67,7 @@ enum SettingsRootAction {
         case let .bot(bot): return "bot:\(bot.peer.id.toInt64())"
         case .proxy: return "proxy"
         case .general: return "general"
+        case .igram: return "igram"
         case .notifications: return "notifications"
         case .privacy: return "privacy"
         case .data: return "data"
@@ -99,6 +101,7 @@ enum SettingsRootAction {
         case "wallet": return source.showsWallet ? .wallet : nil
         case "proxy": return source.proxyStatus != nil ? .proxy : nil
         case "general": return .general
+        case "igram": return .igram
         case "notifications": return .notifications
         case "privacy": return .privacy(source.privacy, source.twoStep)
         case "data": return .data
@@ -279,6 +282,10 @@ extension SettingsRootLoom {
             }
         case .general:
             if let controller = LoomScreens.controller("settings.general", context: context) {
+                presentController(controller, main: true)
+            }
+        case .igram:
+            if let controller = LoomScreens.controller("settings.igram", context: context) {
                 presentController(controller, main: true)
             }
         case .notifications:

@@ -387,6 +387,37 @@ enum L {
         static var phraseTitle: String { Localization.translate(key: "HiddenChats.Phrase.Title", hash: 0xcdb8844b17795a7f) }
     }
 
+    enum iGram {
+        static var editHistoryCurrent: String { Localization.translate(key: "IGram.EditHistory.Current", hash: 0xd00a04452781a748) }
+        static func editHistoryEdited(_ p1: String) -> String { Localization.translate(key: "IGram.EditHistory.Edited", hash: 0x1139e37d0ed51181, [p1]) }
+        static var editHistoryEmpty: String { Localization.translate(key: "IGram.EditHistory.Empty", hash: 0x0e9fe824f234ce0c) }
+        static var editHistoryTitle: String { Localization.translate(key: "IGram.EditHistory.Title", hash: 0x77bd3bc37f431c06) }
+        static var settingsAppearanceFooter: String { Localization.translate(key: "IGram.Settings.Appearance.Footer", hash: 0x0fa8e302fc3d8766) }
+        static var settingsAppearanceHeader: String { Localization.translate(key: "IGram.Settings.Appearance.Header", hash: 0xf7808667d4969a20) }
+        static var settingsAppearanceSeconds: String { Localization.translate(key: "IGram.Settings.Appearance.Seconds", hash: 0x87b2182d2cf78bc4) }
+        static var settingsAppearanceStreamer: String { Localization.translate(key: "IGram.Settings.Appearance.Streamer", hash: 0x30183c9ff2fa60ae) }
+        static var settingsCleanUpDisableAds: String { Localization.translate(key: "IGram.Settings.CleanUp.DisableAds", hash: 0xf3d2d28c8c5b97df) }
+        static var settingsCleanUpDisableStories: String { Localization.translate(key: "IGram.Settings.CleanUp.DisableStories", hash: 0xf2ac7654ba420600) }
+        static var settingsCleanUpFooter: String { Localization.translate(key: "IGram.Settings.CleanUp.Footer", hash: 0xf1e812388a670272) }
+        static var settingsCleanUpHeader: String { Localization.translate(key: "IGram.Settings.CleanUp.Header", hash: 0x7b15c1ac532e8fa9) }
+        static var settingsCleanUpLocalPremium: String { Localization.translate(key: "IGram.Settings.CleanUp.LocalPremium", hash: 0x7bef35ff155ca732) }
+        static var settingsGhostFooter: String { Localization.translate(key: "IGram.Settings.Ghost.Footer", hash: 0x260bd806e9815ad3) }
+        static var settingsGhostHeader: String { Localization.translate(key: "IGram.Settings.Ghost.Header", hash: 0x763e2ad0e3035e32) }
+        static var settingsGhostMarkReadAfterAction: String { Localization.translate(key: "IGram.Settings.Ghost.MarkReadAfterAction", hash: 0x468238fd1f54884b) }
+        static var settingsGhostOfflineAfterOnline: String { Localization.translate(key: "IGram.Settings.Ghost.OfflineAfterOnline", hash: 0x0f1127fea45f4bcb) }
+        static var settingsGhostOnline: String { Localization.translate(key: "IGram.Settings.Ghost.Online", hash: 0x378b92b42a63cbed) }
+        static var settingsGhostReadMessages: String { Localization.translate(key: "IGram.Settings.Ghost.ReadMessages", hash: 0x1d1c702a0a8d4fa2) }
+        static var settingsGhostReadStories: String { Localization.translate(key: "IGram.Settings.Ghost.ReadStories", hash: 0x310bae81f0ff6729) }
+        static var settingsGhostToggle: String { Localization.translate(key: "IGram.Settings.Ghost.Toggle", hash: 0xd42baec650d12c11) }
+        static var settingsGhostTyping: String { Localization.translate(key: "IGram.Settings.Ghost.Typing", hash: 0x5d271912bf84ae42) }
+        static func settingsHistoryFooter(_ p1: String) -> String { Localization.translate(key: "IGram.Settings.History.Footer", hash: 0x93ed6f451d26c900, [p1]) }
+        static var settingsHistoryHeader: String { Localization.translate(key: "IGram.Settings.History.Header", hash: 0x515c9e88f0a5d613) }
+        static var settingsHistorySaveDeleted: String { Localization.translate(key: "IGram.Settings.History.SaveDeleted", hash: 0xa1db9b945f1e805d) }
+        static var settingsHistorySaveEdits: String { Localization.translate(key: "IGram.Settings.History.SaveEdits", hash: 0x31587fa225b4f112) }
+        static var settingsReset: String { Localization.translate(key: "IGram.Settings.Reset", hash: 0x3f7e9226df13ad2d) }
+        static var settingsTitle: String { Localization.translate(key: "IGram.Settings.Title", hash: 0xb1bdaf4a646746a4) }
+    }
+
     enum installedStickers {
         static var archived: String { Localization.translate(key: "InstalledStickers.Archived", hash: 0x22bda2039edf8bb9) }
         static var tranding: String { Localization.translate(key: "InstalledStickers.Tranding", hash: 0x934f7bf3cfd2bee9) }

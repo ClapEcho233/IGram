@@ -4531,6 +4531,8 @@ extension LoomTelegramLibraries {
         customEmoji,
         dataStorage,
         generalSettings,
+        igramSettings,
+        igramEditHistory,
         webSessions,
         installedStickers,
         blockedPeers,

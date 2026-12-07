@@ -109,7 +109,7 @@ final class SettingsRootFlowTests: XCTestCase {
 
     func testDefaultOrderMatchesLegacy() throws {
         let runtime = try make(data(["loomPlugins": .bool(true)]))
-        XCTAssertEqual(ids(runtime), ["info", "info-avatar-button", "setProfileColor", "addAccount", "stories", "general", "notifications", "privacy", "data", "sessions", "appearance", "language", "stickers", "filters", "premium", "business", "gift", "faq", "ask", "about"])
+        XCTAssertEqual(ids(runtime), ["info", "info-avatar-button", "setProfileColor", "addAccount", "stories", "general", "igram", "notifications", "privacy", "data", "sessions", "appearance", "language", "stickers", "filters", "premium", "business", "gift", "faq", "ask", "about"])
         XCTAssertTrue(elements(runtime.root).contains { $0.style.id == "info" })
     }
 
@@ -121,7 +121,7 @@ final class SettingsRootFlowTests: XCTestCase {
             log.append(name + ":" + args.map(\.text).joined(separator: ","))
         }
         let all = ids(runtime)
-        XCTAssertEqual(all, ["info", "info-avatar-button", "setStatus", "setProfileColor", "set2Fa", "account:42", "addAccount", "stories", "wallet", "bot:7", "proxy", "general", "notifications", "privacy", "data", "sessions", "appearance", "language", "stickers", "filters", "update", "passport", "premium", "stars", "ton", "business", "gift", "faq", "ask", "dictator", "about"])
+        XCTAssertEqual(all, ["info", "info-avatar-button", "setStatus", "setProfileColor", "set2Fa", "account:42", "addAccount", "stories", "wallet", "bot:7", "proxy", "general", "igram", "notifications", "privacy", "data", "sessions", "appearance", "language", "stickers", "filters", "update", "passport", "premium", "stars", "ton", "business", "gift", "faq", "ask", "dictator", "about"])
         for id in all { try tap(runtime, id) }
         XCTAssertEqual(log, all.map { "open:\($0 == "info-avatar-button" ? "info-avatar" : $0)" })
     }

@@ -58,8 +58,8 @@ extension ChatCompactChrome {
 
     static func stampTime(_ message: Message, group: [Message] = [], interaction: ChatInteraction, date: Date) -> String {
         if message.timestamp == scheduleWhenOnlineTimestamp { return L.chat.dateScheduledUntilOnline }
-        return primaryEdit(message, interaction: interaction, group: group)?.time
-            ?? ChatCompactTextItem.repeatPrefix(message) + (interaction.mode == .scheduled ? botPrefix(message) : "") + DateSelectorUtil.chatDateFormatter.string(from: date)
+        return IGramMessageMarks.stampPrefix([message] + group) + (primaryEdit(message, interaction: interaction, group: group)?.time
+            ?? ChatCompactTextItem.repeatPrefix(message) + (interaction.mode == .scheduled ? botPrefix(message) : "") + DateSelectorUtil.chatDateFormatter.string(from: date))
     }
 
     static func supportsEdit(_ messages: [Message], interaction: ChatInteraction) -> Bool {

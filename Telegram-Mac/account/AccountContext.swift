@@ -700,9 +700,9 @@ final class AccountContext {
         repliesPeerId = account.testingEnvironment ? test_repliesPeerId : prod_repliesPeerId
         
         if let initialData {
-            self.isPremium = initialData.isPremium
+            self.isPremium = initialData.isPremium || IGramSettings.shared.current.localPremium
             #if !SHARE
-            self.reactions.isPremium = initialData.isPremium
+            self.reactions.isPremium = initialData.isPremium || IGramSettings.shared.current.localPremium
             #endif
             if let configuration = initialData.appConfiguration {
                 _ = self._appConfiguration.swap(configuration)
@@ -922,9 +922,9 @@ final class AccountContext {
         
         #endif
         
-        let isPremium: Signal<Bool, NoError> = account.postbox.peerView(id: account.peerId) |> map { view in
+        let isPremium: Signal<Bool, NoError> = combineLatest(account.postbox.peerView(id: account.peerId) |> map { view in
             return (view.peers[view.peerId] as? TelegramUser)?.flags.contains(.isPremium) ?? false
-        } |> deliverOnMainQueue
+        }, IGramSettings.shared.signal |> map { $0.localPremium }) |> map { $0 || $1 } |> distinctUntilChanged |> deliverOnMainQueue
         
         self.premiumDisposable.set(isPremium.start(next: { [weak self] value in
             self?.isPremium = value
@@ -1215,6 +1215,7 @@ final class AccountContext {
 
     
     func applyMaxReadIndex(for location: ChatLocation, contextHolder: Atomic<ChatLocationContextHolder?>, messageIndex: MessageIndex) {
+        guard IGramSettings.shared.current.sendReadMessages else { return }
         switch location {
         case .peer:
             let _ = self.engine.messages.applyMaxReadIndexInteractively(index: messageIndex).start()

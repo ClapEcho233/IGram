@@ -572,6 +572,9 @@ internal func _LocalizedStringFor(_ key: String, asciiHash: UInt64? = nil, prima
     if let value = secondary?.table[key, asciiHash], !value.isEmpty {
         return value
     }
+    if let value = igramLocalizedString(key, primary: primary, secondary: secondary) {
+        return value
+    }
     let resolved = resolveEnglish(key, asciiHash: asciiHash)
     if returnNilIfMissing && resolved == key {
         return nil

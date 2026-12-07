@@ -38,7 +38,7 @@ final class SettingsRootActionTests: XCTestCase {
     }
 
     func testEveryRowIdDispatchesItsOwnAction() {
-        let ids = ["stories", "general", "data", "sessions", "appearance", "stickers", "filters", "premium", "business", "gift", "faq", "ask", "dictator", "wallet", "about"]
+        let ids = ["stories", "general", "igram", "data", "sessions", "appearance", "stickers", "filters", "premium", "business", "gift", "faq", "ask", "dictator", "wallet", "about"]
         let source = source()
         for id in ids {
             XCTAssertEqual(SettingsRootAction.resolve(id, source: source)?.name, id, id)

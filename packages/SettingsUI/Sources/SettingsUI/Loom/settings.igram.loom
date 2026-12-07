@@ -1,0 +1,68 @@
+title "IGram.Settings.Title"
+meta analytics = "settings.igram"
+meta ready = "data"
+meta commandBackKeyPassThrough = true
+meta swipeBackUsesDistanceThreshold = true
+
+import igramSettings
+
+state data = ["ready": false, "ghost": false, "sendReadMessages": true, "sendReadStories": true, "sendOnlinePackets": true, "sendTypingStatus": true, "sendOfflineAfterOnline": false, "markReadAfterAction": true, "saveDeletedMessages": true, "saveEditsHistory": true, "deletedMark": "", "streamerMode": false, "showMessageSeconds": false, "disableAds": true, "disableStories": false, "localPremium": false] from igramSettings.state()
+
+on toggle(id) { igramSettings.toggle(id) }
+
+SettingsScreen {
+    if data.ready {
+        SectionGap().frame(height: 16)
+        Header(text: l10n("IGram.Settings.Ghost.Header"))
+        Card {
+            SwitchRow(title: l10n("IGram.Settings.Ghost.Toggle"), on: data.ghost, id: "ghost")
+        }
+        Footer(text: l10n("IGram.Settings.Ghost.Footer"))
+        SectionGap().frame(height: 16)
+        Card {
+            SwitchRow(title: l10n("IGram.Settings.Ghost.ReadMessages"), on: data.sendReadMessages, id: "sendReadMessages")
+            RowSeparator()
+            SwitchRow(title: l10n("IGram.Settings.Ghost.ReadStories"), on: data.sendReadStories, id: "sendReadStories")
+            RowSeparator()
+            SwitchRow(title: l10n("IGram.Settings.Ghost.Online"), on: data.sendOnlinePackets, id: "sendOnlinePackets")
+            RowSeparator()
+            SwitchRow(title: l10n("IGram.Settings.Ghost.Typing"), on: data.sendTypingStatus, id: "sendTypingStatus")
+            RowSeparator()
+            SwitchRow(title: l10n("IGram.Settings.Ghost.OfflineAfterOnline"), on: data.sendOfflineAfterOnline, id: "sendOfflineAfterOnline")
+            if !data.sendReadMessages {
+                RowSeparator()
+                SwitchRow(title: l10n("IGram.Settings.Ghost.MarkReadAfterAction"), on: data.markReadAfterAction, id: "markReadAfterAction")
+            }
+        }
+        SectionGap().frame(height: 16)
+        Header(text: l10n("IGram.Settings.History.Header"))
+        Card {
+            SwitchRow(title: l10n("IGram.Settings.History.SaveDeleted"), on: data.saveDeletedMessages, id: "saveDeletedMessages")
+            RowSeparator()
+            SwitchRow(title: l10n("IGram.Settings.History.SaveEdits"), on: data.saveEditsHistory, id: "saveEditsHistory")
+        }
+        Footer(text: l10n("IGram.Settings.History.Footer", data.deletedMark))
+        SectionGap().frame(height: 16)
+        Header(text: l10n("IGram.Settings.Appearance.Header"))
+        Card {
+            SwitchRow(title: l10n("IGram.Settings.Appearance.Seconds"), on: data.showMessageSeconds, id: "showMessageSeconds")
+            RowSeparator()
+            SwitchRow(title: l10n("IGram.Settings.Appearance.Streamer"), on: data.streamerMode, id: "streamerMode")
+        }
+        Footer(text: l10n("IGram.Settings.Appearance.Footer"))
+        SectionGap().frame(height: 16)
+        Header(text: l10n("IGram.Settings.CleanUp.Header"))
+        Card {
+            SwitchRow(title: l10n("IGram.Settings.CleanUp.DisableAds"), on: data.disableAds, id: "disableAds")
+            RowSeparator()
+            SwitchRow(title: l10n("IGram.Settings.CleanUp.DisableStories"), on: data.disableStories, id: "disableStories")
+            RowSeparator()
+            SwitchRow(title: l10n("IGram.Settings.CleanUp.LocalPremium"), on: data.localPremium, id: "localPremium")
+        }
+        Footer(text: l10n("IGram.Settings.CleanUp.Footer"))
+        SectionGap().frame(height: 16)
+        Card {
+            ActionRow(title: l10n("IGram.Settings.Reset"), id: "reset", color: "red").onTap { igramSettings.reset() }
+        }
+    }
+}

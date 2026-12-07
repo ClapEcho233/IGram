@@ -2,6 +2,7 @@ import Cocoa
 import SwiftSignalKit
 import Postbox
 import TelegramCore
+import TelegramUtils
 import HiddenChats
 import CallsUI
 import TelegramCallsCore
@@ -192,7 +193,7 @@ class SharedWakeupManager {
             
             let based = appDelegate?.supportAccountContextValue?.find(account.id)
             
-            account.shouldKeepOnlinePresence.set(.single((primary || based != nil) && self.inForeground))
+            account.shouldKeepOnlinePresence.set(IGramGhost.onlinePresence((primary || based != nil) && self.inForeground))
             account.shouldKeepBackgroundDownloadConnections.set(.single(tasks.backgroundDownloads))
             
             if !stateManagmentReseted.contains(account.id) {

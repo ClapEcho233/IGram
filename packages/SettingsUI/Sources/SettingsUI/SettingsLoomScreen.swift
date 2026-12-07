@@ -58,6 +58,12 @@ public enum SettingsLoomScreens {
         LoomScreenRegistry.register("settings.general", bundle: .module) { context, _ in
             GeneralSettingsLoomLibrary.make(context: context)
         }
+        LoomScreenRegistry.register("settings.igram", bundle: .module) { context, _ in
+            IGramSettingsLoomLibrary.make(context: context)
+        }
+        LoomScreenRegistry.register("igram.edithistory", bundle: .module) { context, _ in
+            IGramEditHistoryLoomLibrary.make(context: context)
+        }
         LoomScreenRegistry.register("settings.language", bundle: .module) { context, _ in
             LanguageLoomLibrary.make(context: context)
         }

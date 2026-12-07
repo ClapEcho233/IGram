@@ -2270,7 +2270,7 @@ open class PeersListController<Context: AccountContextProtocol>: TelegramGeneric
             self.topics = nil
         }
         if mode.isPlain && !isContacts {
-            self.storyList = combineLatest(context.engine.messages.storySubscriptions(isHidden: mode.groupId == .archive), HiddenChatsContext.context(for: context.account).visibility) |> map { stories, visibility in
+            self.storyList = combineLatest(IGramGhost.filterStories(context.engine.messages.storySubscriptions(isHidden: mode.groupId == .archive)), HiddenChatsContext.context(for: context.account).visibility) |> map { stories, visibility in
                 return visibility.apply(to: stories)
             }
         } else {

@@ -1082,7 +1082,7 @@ public class ChatListController<Context: AccountContextProtocol> : PeersListCont
         
         let storyState: Signal<EngineStorySubscriptions?, NoError>
         if self.mode.groupId == .root {
-            storyState = combineLatest(context.engine.messages.storySubscriptions(isHidden: true), HiddenChatsContext.context(for: context.account).visibility) |> map { stories, visibility in
+            storyState = combineLatest(IGramGhost.filterStories(context.engine.messages.storySubscriptions(isHidden: true)), HiddenChatsContext.context(for: context.account).visibility) |> map { stories, visibility in
                 return Optional(visibility.apply(to: stories))
             }
         } else {

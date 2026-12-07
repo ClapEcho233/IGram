@@ -1,0 +1,41 @@
+title "IGram.EditHistory.Title"
+meta presentation = "modal"
+meta button = "Navigation.Close"
+meta analytics = "igram.edit_history"
+
+import format
+import igramEditHistory
+import ui
+
+state peerId = 0
+state namespace = 0
+state id = 0
+state data = ["ready": false, "current": nil, "versions": []] from igramEditHistory.versions(peerId, namespace, id)
+
+on primary() { ui.done() }
+
+component VersionCard(text, caption) {
+    Card {
+        VStack(spacing: 4, alignment: .leading) {
+            Text(caption).font(.caption).color(.secondary).lineLimit(1)
+            Text(text).font(.row).color(.text).selectable(true).fillWidth()
+        }.padding(h: 14, v: 10).fillWidth()
+    }
+}
+
+Screen {
+    SectionGap().frame(height: 10)
+    if data.ready {
+        if data.current != nil {
+            VersionCard(text: data.current.text, caption: l10n("IGram.EditHistory.Current"))
+            SectionGap().frame(height: 12)
+        }
+        if count(data.versions) == 0 {
+            Footer(text: l10n("IGram.EditHistory.Empty"))
+        }
+        for version, i in reverse(data.versions) key "\(version.replacedAt)-\(i)" {
+            VersionCard(text: version.text, caption: l10n("IGram.EditHistory.Edited", format.dateTime(version.replacedAt)))
+            SectionGap().frame(height: 12)
+        }
+    }
+}

@@ -660,7 +660,7 @@ public class SVideoController: GenericViewController<SVideoView>, PictureInPictu
             partDisposable.set(preload.start())
         }
         
-        if let message, let peer = message.peers[message.id.peerId], peer.isChannel {
+        if let message, let peer = message.peers[message.id.peerId], peer.isChannel, !IGramGhost.hidesAds {
             let adContext = context.engine.messages.adMessages(peerId: message.id.peerId, messageId: message.id)
             self.adContext = adContext
             

@@ -8823,7 +8823,7 @@ open class ChatController<Context: AccountContextProtocol>: TelegramGenericViewC
                     return
                 }
                 self.installedInteractiveReadingKey = key
-                self.interactiveReadingDisposable.set(context.engine.messages.installInteractiveReadMessagesAction(peerId: chatInteraction.peerId, threadId: self.chatLocation.threadId))
+                self.interactiveReadingDisposable.set(IGramGhost.sendsReadMessages ? context.engine.messages.installInteractiveReadMessagesAction(peerId: chatInteraction.peerId, threadId: self.chatLocation.threadId) : nil)
 
                 let visibleMessageRange = self.visibleMessageRange
                 self.interactiveReadReactionsDisposable.set(context.engine.messages.installInteractiveReadReactionsAction(peerId: chatInteraction.peerId, getVisibleRange: {
@@ -10654,6 +10654,7 @@ open class ChatController<Context: AccountContextProtocol>: TelegramGenericViewC
         }
 
        if watchesDeliveries {
+       self.presentationDisposable.add(IGramGhost.observeSentMessages(context: context, peerId: self.chatLocation.peerId, threadId: self.chatLocation.threadId))
        self.sentMessageEventsDisposable.set((context.account.pendingMessageManager.deliveredMessageEvents(peerId: self.chatLocation.peerId) |> deliverOn(Queue.concurrentDefaultQueue())).start(next: { pending in
            
            for result in pending {
@@ -10869,7 +10870,7 @@ open class ChatController<Context: AccountContextProtocol>: TelegramGenericViewC
             loadsAdMessages = false
         }
         #endif
-        if loadsAdMessages, mode == .history {
+        if loadsAdMessages, mode == .history, !IGramGhost.hidesAds {
             self.adMessages = .init(context: context, height: sizeValue.get() |> map { $0 .height}, peerId: chatLocation.peerId)
         } else {
             self.adMessages = nil

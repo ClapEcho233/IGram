@@ -1333,6 +1333,10 @@ enum L {
         static var inviteNotAvailable: String { Localization.translate(key: "GroupCall.Invite.NotAvailable", hash: 0x780e0c295e6cd093) }
     }
 
+    enum iGram {
+        static var menuEditHistory: String { Localization.translate(key: "IGram.Menu.EditHistory", hash: 0x250b9b946fe795c1) }
+    }
+
     enum inApp {
         static var linksOpenLink: String { Localization.translate(key: "InApp.Links.OpenLink", hash: 0x78e2a747e716508c) }
         static var linksOpenLinkTitle: String { Localization.translate(key: "InApp.Links.OpenLinkTitle", hash: 0xeb10e8cc5797b9c2) }
