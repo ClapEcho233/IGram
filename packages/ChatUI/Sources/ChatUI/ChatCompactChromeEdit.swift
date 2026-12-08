@@ -28,7 +28,7 @@ extension ChatCompactChrome {
         let suffix = " (\(DateSelectorUtil.chatFullDateFormatter.string(from: Date(timeIntervalSince1970: TimeInterval(attribute.date)))))"
         let visible = !attribute.isHidden && !interaction.isLogInteraction && !message.isScheduledMessage && message.id.peerId != context.peerId
         guard visible else { return Edit(label: nil, frame: nil, lead: lead, fullDateSuffix: suffix) }
-        let string = NSAttributedString.initialize(string: primaryEdit(message, interaction: interaction, group: group)?.label ?? L.chat.messageEdited, color: color ?? (isList ? presentation.colors.grayText : presentation.chat.grayText(isIncoming, true)), font: isList ? .normal(.short) : .normal(.small))
+        let string = NSAttributedString.initialize(string: primaryEdit(message, interaction: interaction, group: group)?.label ?? IGramMessageMarks.editedLabel(L.chat.messageEdited), color: color ?? (isList ? presentation.colors.grayText : presentation.chat.grayText(isIncoming, true)), font: isList ? .normal(.short) : .normal(.small))
         guard let label = line(string, interactions: TextViewInteractions()) else { return nil }
         var rect = NSMakeSize(.greatestFiniteMagnitude, ChatCompactRowGeometry.rightHeight).bounds.focus(label.layoutSize)
         rect.origin.x = lead + 2
@@ -46,7 +46,7 @@ extension ChatCompactChrome {
         } else if Calendar.current.isDateInYesterday(date) {
             return (L.chatRow.edited("\(L.time.yesterday) \(L.time.at)"), DateSelectorUtil.chatDateFormatter.string(from: date))
         }
-        return (L.chat.messageEdited, DateUtils.string(forLastSeen: attribute.date))
+        return (IGramMessageMarks.editedLabel(L.chat.messageEdited), DateUtils.string(forLastSeen: attribute.date))
     }
 
     private static func primaryEditedDate(_ context: any AccountContextProtocol) -> Bool {

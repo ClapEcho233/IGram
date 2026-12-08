@@ -1,0 +1,25 @@
+title "IGram.OpenPeer.Title"
+meta analytics = "settings.igram.openpeer"
+
+import igramSettings
+import ui
+
+state peerId = ""
+
+on appear() { ui.focus("peerId") }
+
+func go() { if trim(peerId) != "" { igramSettings.openPeer(trim(peerId)) } }
+
+on submit(id) { go() }
+
+SettingsScreen {
+    SectionGap().frame(height: 16)
+    Card {
+        InputRow(text: $peerId, id: "peerId", placeholder: l10n("IGram.OpenPeer.Placeholder"), limit: 24)
+    }
+    Footer(text: l10n("IGram.OpenPeer.Footer"))
+    SectionGap().frame(height: 16)
+    Card {
+        ActionRow(title: l10n("IGram.OpenPeer.Open"), id: "open").onTap { go() }
+    }
+}

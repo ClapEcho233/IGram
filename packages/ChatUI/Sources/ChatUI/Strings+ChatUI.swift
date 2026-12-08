@@ -1334,7 +1334,21 @@ enum L {
     }
 
     enum iGram {
+        static var confirmGif: String { Localization.translate(key: "IGram.Confirm.Gif", hash: 0xf588b57647256021) }
+        static var confirmSend: String { Localization.translate(key: "IGram.Confirm.Send", hash: 0x9f586325ccedd907) }
+        static var confirmSticker: String { Localization.translate(key: "IGram.Confirm.Sticker", hash: 0x75dee539017fa458) }
+        static var confirmVoice: String { Localization.translate(key: "IGram.Confirm.Voice", hash: 0x98ba2ecabd738433) }
+        static var deletedEmpty: String { Localization.translate(key: "IGram.Deleted.Empty", hash: 0x15d83a2cbea67c16) }
+        static var deletedNoText: String { Localization.translate(key: "IGram.Deleted.NoText", hash: 0xb3840a4a60d4834f) }
+        static var deletedTitle: String { Localization.translate(key: "IGram.Deleted.Title", hash: 0xee7846f6fcc914e4) }
+        static var menuCallbackData: String { Localization.translate(key: "IGram.Menu.CallbackData", hash: 0x311591527d7bd834) }
+        static var menuDeletedMessages: String { Localization.translate(key: "IGram.Menu.DeletedMessages", hash: 0xfc56e70f3e2ccee6) }
         static var menuEditHistory: String { Localization.translate(key: "IGram.Menu.EditHistory", hash: 0x250b9b946fe795c1) }
+        static var menuJumpToBeginning: String { Localization.translate(key: "IGram.Menu.JumpToBeginning", hash: 0xce781657dcc84766) }
+        static var menuMessageShot: String { Localization.translate(key: "IGram.Menu.MessageShot", hash: 0x03f68bb1d4fdbc7c) }
+        static func menuPackAuthor(_ p1: String) -> String { Localization.translate(key: "IGram.Menu.PackAuthor", hash: 0xf24a263bd56fad17, [p1]) }
+        static var messageShotCopied: String { Localization.translate(key: "IGram.MessageShot.Copied", hash: 0xe59f86f91c951c17) }
+        static var packAuthorCopied: String { Localization.translate(key: "IGram.PackAuthor.Copied", hash: 0x67a449479f68fe1f) }
     }
 
     enum inApp {

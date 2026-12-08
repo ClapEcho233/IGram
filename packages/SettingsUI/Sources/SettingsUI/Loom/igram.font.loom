@@ -1,0 +1,16 @@
+title "IGram.Font.Title"
+meta analytics = "settings.igram.font"
+
+import igramSettings
+
+state font = ""
+
+on input(id, text) { igramSettings.setText("monospaceFont", text) }
+
+SettingsScreen {
+    SectionGap().frame(height: 16)
+    Card {
+        InputRow(text: $font, id: "monospaceFont", placeholder: l10n("IGram.Font.Placeholder"), limit: 64)
+    }
+    Footer(text: l10n("IGram.Font.Footer"))
+}

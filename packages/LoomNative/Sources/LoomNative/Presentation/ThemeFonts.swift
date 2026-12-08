@@ -52,7 +52,26 @@ public final class ThemeFonts {
         lock.deallocate()
     }
 
+    private static let customCodeLock = NSLock()
+    private static var customCodeName: String?
+
+    public static var customCodeFontName: String? {
+        get {
+            customCodeLock.lock()
+            defer { customCodeLock.unlock() }
+            return customCodeName
+        }
+        set {
+            customCodeLock.lock()
+            customCodeName = newValue
+            customCodeLock.unlock()
+        }
+    }
+
     public func font(_ style: Style, _ size: CGFloat) -> NSFont {
+        if style == .code, let name = ThemeFonts.customCodeFontName, let custom = NSFont(name: name, size: size) {
+            return custom
+        }
         let key = Key(style: style, size: size)
         os_unfair_lock_lock(lock)
         if let font = cache[key] {

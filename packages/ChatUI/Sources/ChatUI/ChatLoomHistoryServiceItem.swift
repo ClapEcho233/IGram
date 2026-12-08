@@ -235,6 +235,9 @@ final class ChatLoomHistoryServiceItem: HostedRowItem, ChatHistoryServiceRow, Ch
             removeRemoteEmbeddings(from: text)
         }
         guard anyAction || supported(text) else { return nil }
+        if let time = IGramMessageMarks.serviceTime(message) {
+            _ = text.append(string: time, color: presentation.chatServiceItemTextColor, font: .normal(presentation.fontSize))
+        }
 
         let bubbled = renderType == .bubble && presentation.wallpaper.wallpaper != .none
         let sharable = isSharable(message, interaction: interaction)

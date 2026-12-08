@@ -708,6 +708,7 @@ public func messageEntries(_ messagesEntries: [MessageHistoryEntry], location: C
     if let cachedData = cachedData as? CachedChannelData, cachedData.isNotAccessible {
         messagesEntries = []
     }
+    messagesEntries = IGramMessageFilter.apply(messagesEntries)
     
     var topMessageIndex: Int? = nil
     if let topMessages = topFixedMessages, !topMessages.isEmpty {

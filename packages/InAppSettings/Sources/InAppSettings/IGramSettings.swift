@@ -22,8 +22,24 @@ public struct IGramSettingsState: Codable, Equatable {
     public var hideSimilarChannels: Bool = false
     public var hideAllChatsFolder: Bool = false
     public var hideFolderUnreadCounters: Bool = false
+    public var editedMark: String = ""
+    public var messageFiltersEnabled: Bool = false
+    public var messageFilters: [String] = []
+    public var hideBlockedUsers: Bool = false
+    public var translationProvider: String = IGramSettingsState.telegramTranslation
+    public var confirmStickers: Bool = false
+    public var confirmVoice: Bool = false
+    public var hiddenMenuItems: [String] = []
+    public var monospaceFont: String = ""
+    public var wideMessages: Bool = false
+    public var avatarCorners: Int = IGramSettingsState.circleAvatarCorners
+    public var serviceMessageTime: Bool = false
 
     public static let defaultDeletedMark = "🧹"
+    public static let telegramTranslation = "telegram"
+    public static let googleTranslation = "google"
+    public static let circleAvatarCorners = 50
+    public static let maxMessageFilters = 100
 
     public init() {}
 
@@ -53,6 +69,22 @@ public struct IGramSettingsState: Codable, Equatable {
         self.hideSimilarChannels = value(.hideSimilarChannels, fallback.hideSimilarChannels)
         self.hideAllChatsFolder = value(.hideAllChatsFolder, fallback.hideAllChatsFolder)
         self.hideFolderUnreadCounters = value(.hideFolderUnreadCounters, fallback.hideFolderUnreadCounters)
+        self.editedMark = value(.editedMark, fallback.editedMark)
+        self.messageFiltersEnabled = value(.messageFiltersEnabled, fallback.messageFiltersEnabled)
+        self.messageFilters = value(.messageFilters, fallback.messageFilters)
+        self.hideBlockedUsers = value(.hideBlockedUsers, fallback.hideBlockedUsers)
+        self.translationProvider = value(.translationProvider, fallback.translationProvider)
+        self.confirmStickers = value(.confirmStickers, fallback.confirmStickers)
+        self.confirmVoice = value(.confirmVoice, fallback.confirmVoice)
+        self.hiddenMenuItems = value(.hiddenMenuItems, fallback.hiddenMenuItems)
+        self.monospaceFont = value(.monospaceFont, fallback.monospaceFont)
+        self.wideMessages = value(.wideMessages, fallback.wideMessages)
+        self.avatarCorners = value(.avatarCorners, fallback.avatarCorners)
+        self.serviceMessageTime = value(.serviceMessageTime, fallback.serviceMessageTime)
+    }
+
+    public var usesGoogleTranslation: Bool {
+        return self.translationProvider == IGramSettingsState.googleTranslation
     }
 
     public var isGhostModeActive: Bool {

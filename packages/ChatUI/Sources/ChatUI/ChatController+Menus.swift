@@ -310,6 +310,9 @@ extension ChatController {
             }
             items.insert(translation, at: 0)
         }
+        if mode == .history {
+            items = igramChatHeaderItems(items, peerId: peerId)
+        }
 
         guard !items.isEmpty else {
             return nil

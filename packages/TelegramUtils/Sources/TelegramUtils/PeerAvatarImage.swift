@@ -35,6 +35,12 @@ private func peerImage(account: Account, peer: Peer, displayDimensions: NSSize, 
     let isForum: Bool = ((peer.isForumOrMonoForum || (peer is TelegramCommunity)) || forceForum) && !disableForum
     let isMonoforum: Bool = peer.isMonoForum
     let forcedCommunityCornerRadius: CGFloat = floor(min(displayDimensions.width, displayDimensions.height) * 0.176)
+    #if SHARE
+    let igramCornerRadius: CGFloat? = nil
+    #else
+    let igramCornerRadius: CGFloat? = isForum ? nil : IGramInterface.avatarCornerRadius(displayDimensions)
+    #endif
+    let cornerRadius = cornerRadius ?? igramCornerRadius
 
     if isMonoforum {
         var bp = 0
@@ -203,7 +209,7 @@ private func peerImage(account: Account, peer: Peer, displayDimensions: NSSize, 
             if let cached = cached {
                 return .single((cached, false))
             } else {
-                let emptyPhoto = generateEmptyPhoto(displayDimensions, type: .peer(colors: color, letter: letters, font: font, cornerRadius: forceForum ? forcedCommunityCornerRadius : (isForum ? floor(displayDimensions.height / 3) : nil)), bubble: isMonoforum)
+                let emptyPhoto = generateEmptyPhoto(displayDimensions, type: .peer(colors: color, letter: letters, font: font, cornerRadius: forceForum ? forcedCommunityCornerRadius : (isForum ? floor(displayDimensions.height / 3) : igramCornerRadius)), bubble: isMonoforum)
                 return (synchronousLoad ? emptyPhoto : emptyPhoto |> runOn(graphicsThreadPool)) |> mapToSignal { image -> Signal<(CGImage?, Bool), NoError> in
                     if let image = image {
                         return cacheEmptyPeerPhoto(image: image, peerId: peer.id, symbol: symbol, color: color.top, size: displayDimensions, scale: scale, isForum: isForum, isMonoforum: isMonoforum) |> map {

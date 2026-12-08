@@ -1,0 +1,61 @@
+title "IGram.Filters.Title"
+meta analytics = "settings.igram.filters"
+
+import igramSettings
+import ui
+
+state data = ["ready": false, "messageFiltersEnabled": false, "hideBlockedUsers": false, "messageFilters": []] from igramSettings.state()
+state pattern = ""
+state pending = -1
+
+on toggle(id) { igramSettings.toggle(id) }
+
+func add() {
+    if trim(pattern) != "" {
+        igramSettings.addFilter(trim(pattern))
+        pattern = ""
+    }
+}
+
+on submit(id) { add() }
+
+on askRemove(index) {
+    pending = index
+    ui.confirm("removeConfirmed", nil, l10n("IGram.Filters.RemoveText", data.messageFilters[index]), l10n("IGram.Filters.Remove"), true)
+}
+
+on removeConfirmed() {
+    if pending >= 0 { igramSettings.removeFilter(pending) }
+    pending = -1
+}
+
+SettingsScreen {
+    if data.ready {
+        SectionGap().frame(height: 16)
+        Card {
+            SwitchRow(title: l10n("IGram.Filters.Enabled"), on: data.messageFiltersEnabled, id: "messageFiltersEnabled")
+            RowSeparator()
+            SwitchRow(title: l10n("IGram.Filters.HideBlocked"), on: data.hideBlockedUsers, id: "hideBlockedUsers")
+        }
+        Footer(text: l10n("IGram.Filters.Footer"))
+        SectionGap().frame(height: 16)
+        Header(text: l10n("IGram.Filters.AddHeader"))
+        Card {
+            InputRow(text: $pattern, id: "pattern", placeholder: l10n("IGram.Filters.Placeholder"), limit: 200)
+            RowSeparator()
+            ActionRow(title: l10n("IGram.Filters.Add"), id: "add").onTap { add() }
+        }
+        Footer(text: l10n("IGram.Filters.AddFooter"))
+        if count(data.messageFilters) > 0 {
+            SectionGap().frame(height: 16)
+            Header(text: l10n("IGram.Filters.ListHeader"))
+            Card {
+                for filter, i in data.messageFilters key "\(i)-\(filter)" {
+                    if i > 0 { RowSeparator() }
+                    Row(id: "filter.\(i)") { RowTitle(text: filter); Spacer(); RowValue(text: l10n("IGram.Filters.Remove")) }.onTap { emit("askRemove", i) }
+                }
+            }
+            Footer(text: l10n("IGram.Filters.ListFooter"))
+        }
+    }
+}

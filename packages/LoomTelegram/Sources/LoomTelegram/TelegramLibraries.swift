@@ -4533,6 +4533,7 @@ extension LoomTelegramLibraries {
         generalSettings,
         igramSettings,
         igramEditHistory,
+        igramDeleted,
         webSessions,
         installedStickers,
         blockedPeers,

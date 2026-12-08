@@ -716,6 +716,7 @@ public final class ChatInteraction: NSObject {
     public var mentionPressed:()->Void = {}
     let dateHeaderActions = ChatDateHeaderActions()
     public var jumpToDate:(Date)->Void = {_ in}
+    public var igramMessageShot: (MessageId) -> Void = { _ in }
     public var startRecording:(Bool, NSView?)->Void = {_,_ in}
     public var startDictation:()->Void = {}
     public var startRecordingWithAnalytics: ((Bool, NSView?, AnalyticsValues.Via?) -> Void)?

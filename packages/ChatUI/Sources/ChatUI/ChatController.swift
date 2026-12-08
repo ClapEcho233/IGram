@@ -5701,7 +5701,9 @@ open class ChatController<Context: AccountContextProtocol>: TelegramGenericViewC
             sendMediaWithAnalytics(media, journey, analyticsContext, nil)
         }
         chatInteraction.sendRecordingMediaWithAnalytics = { media, analyticsContext, request in
-            sendMediaWithAnalytics(media, nil, analyticsContext, request)
+            IGramSendConfirm.media(media, window: context.window, cancel: { request?.cancel() }) {
+                sendMediaWithAnalytics(media, nil, analyticsContext, request)
+            }
         }
         
         chatInteraction.attachFile = { [weak self] asMedia in
@@ -6057,10 +6059,17 @@ open class ChatController<Context: AccountContextProtocol>: TelegramGenericViewC
             }
         }
         chatInteraction.sendAppFile = { file, silent, query, schedule, collectionId, caption, preSchedule in
-            sendAppFileWithAnalytics(file, silent, query, schedule, collectionId, caption, preSchedule, nil, nil)
+            IGramSendConfirm.file(file, window: context.window) {
+                sendAppFileWithAnalytics(file, silent, query, schedule, collectionId, caption, preSchedule, nil, nil)
+            }
         }
         chatInteraction.sendAppFileWithContext = { file, silent, query, schedule, collectionId, caption, preSchedule, analyticsContext in
-            sendAppFileWithAnalytics(file, silent, query, schedule, collectionId, caption, preSchedule, analyticsContext, nil)
+            IGramSendConfirm.file(file, window: context.window) {
+                sendAppFileWithAnalytics(file, silent, query, schedule, collectionId, caption, preSchedule, analyticsContext, nil)
+            }
+        }
+        chatInteraction.igramMessageShot = { [weak self] messageId in
+            self?.igramMessageShot(messageId)
         }
         chatInteraction.sendCreatedStickerWithAnalytics = { file, analyticsContext, request in
             sendAppFileWithAnalytics(file, false, nil, false, nil, nil, nil, analyticsContext, request)

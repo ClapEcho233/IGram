@@ -645,7 +645,7 @@ public final class ChatLiveTranslateContext {
     }
         
     private func activateTranslation(for msgIds: [MessageId], state: State) -> Void {
-        let signal = context.engine.messages.translateMessages(messageIds: msgIds, fromLang: nil, toLang: state.to, enableLocalIfPossible: false, tone: state.tone)
+        let signal = context.engine.messages.translateMessages(messageIds: msgIds, fromLang: IGramTranslator.sourceLanguage, toLang: state.to, enableLocalIfPossible: IGramTranslator.usesLocalService, tone: state.tone)
 
         actionsDisposable.add(signal.start(error: { [weak self] error in
             self?.updateState { current in
@@ -668,7 +668,7 @@ public final class ChatLiveTranslateContext {
     }
 
     private func activateTranscriptionTranslation(for messageId: MessageId, text: String, state: State) -> Void {
-        let signal = context.engine.messages.translate(text: text, toLang: state.to, entities: [], tone: state.tone)
+        let signal = IGramTranslator.translate(engine: context.engine, text: text, toLang: state.to, entities: [], tone: state.tone)
         |> deliverOn(prepareQueue)
 
         actionsDisposable.add(signal.start(next: { [weak self] result in

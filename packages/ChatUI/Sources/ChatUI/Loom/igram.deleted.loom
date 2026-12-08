@@ -1,0 +1,42 @@
+title "IGram.Deleted.Title"
+meta presentation = "modal"
+meta button = "Navigation.Close"
+meta analytics = "igram.deleted"
+
+import format
+import igramDeleted
+import ui
+
+state peerId = 0
+state data = ["ready": false, "items": []] from igramDeleted.list(peerId)
+
+on primary() { ui.done() }
+
+on pick(item) {
+    igramDeleted.open(item.peerId, item.namespace, item.id)
+    ui.done()
+}
+
+func caption(item) {
+    let sender = item.author != "" ? item.author : item.chat
+    let time = format.dateTime(item.date)
+    return peerId != 0 || item.author == "" || item.author == item.chat ? "\(sender) · \(time)" : "\(item.chat) · \(sender) · \(time)"
+}
+
+Screen {
+    SectionGap().frame(height: 10)
+    if data.ready {
+        if count(data.items) == 0 {
+            Footer(text: l10n("IGram.Deleted.Empty"))
+        }
+        for item in data.items key "\(item.peerId)-\(item.namespace)-\(item.id)" {
+            Card {
+                VStack(spacing: 4, alignment: .leading) {
+                    Text(caption(item)).font(.caption).color(.secondary).lineLimit(1)
+                    Text(item.text != "" ? item.text : l10n("IGram.Deleted.NoText")).font(.row).color(.text).lineLimit(6).fillWidth()
+                }.padding(h: 14, v: 10).fillWidth()
+            }.id("message.\(item.peerId).\(item.namespace).\(item.id)").onTap { emit("pick", item) }
+            SectionGap().frame(height: 12)
+        }
+    }
+}

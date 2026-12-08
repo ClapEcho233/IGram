@@ -13,7 +13,19 @@ IGram 是 [telegram-macos](https://github.com/TelegramMessenger/telegram-macos) 
 | | 打开故事前询问（发送故事已看时） | 关 |
 | 消息记录 | 保留别人删除的消息，时间旁显示 🧹 | 开 |
 | | 保留编辑记录，右键已编辑的消息 ▸ 编辑记录 | 开 |
+| | 删除和编辑标记：自定义 🧹 和“已编辑”的文字，留空用默认 | 🧹 / 默认 |
+| | 已删除的消息：列出当前聊天里保留下来的已删除消息，点一条跳过去；也可以从聊天标题的 ⋯ 菜单打开 | 开着保留删除消息时显示 |
+| 聊天 | 消息过滤：按关键词或正则表达式（不区分大小写）隐藏收到的消息，最多 100 条规则；可单独开启“隐藏被拉黑用户的消息”。改动在重新打开聊天后生效 | 关 |
+| | 翻译服务：Telegram 或 Google 翻译。Google 不需要 Premium，文字会直接发给 Google | Telegram |
+| | 发送贴纸和 GIF 前确认、发送语音消息前确认 | 关 |
+| | 消息菜单：逐项隐藏右键菜单里的回复、引用、复制、复制链接、翻译、转发、置顶、选择、编辑、保存、举报、删除 | 全部显示 |
+| | 右键消息 ▸ 消息截图（复制到剪贴板）、按钮回调数据（复制）、贴纸包作者（打开资料或复制 ID） | — |
+| | 聊天标题的 ⋯ 菜单 ▸ 跳到第一条消息 | — |
 | 外观 | 消息时间显示秒 | 关 |
+| | 服务消息显示时间 | 关 |
+| | 宽消息：气泡最大宽度放大到 1.6 倍 | 关 |
+| | 头像圆角：圆形、圆角或方形（重启后对已缓存的头像生效） | 圆形 |
+| | 等宽字体：代码块和行内代码使用的字体名，留空用默认 | 默认 |
 | | 主播模式：截图、录屏、屏幕共享时隐藏窗口 | 关 |
 | | 简洁回复和引用：回复、引用和链接预览不显示表情图案 | 关 |
 | 清理 | 隐藏赞助消息（聊天和视频） | 开 |
@@ -22,6 +34,8 @@ IGram 是 [telegram-macos](https://github.com/TelegramMessenger/telegram-macos) 
 | | 隐藏相似频道：频道里和资料页的相似频道推荐，也包括相似机器人 | 关 |
 | 文件夹 | 隐藏“所有聊天”：还有其他文件夹时才隐藏，改为打开第一个文件夹；拖动排序和 ⌘1–⌘9 跟着可见的文件夹走 | 关 |
 | | 隐藏文件夹未读数：顶部标签和左侧栏都不显示，文件夹右键菜单里的“标为已读”也一起隐藏 | 关 |
+| 工具 | 按 ID 打开资料：输入用户、群组或频道 ID（支持 -100 开头的频道 ID），本机见过的会打开资料页 | — |
+| | 将所有聊天标为已读（不含隐藏的聊天） | — |
 
 资料页显示用户 ID 是上游自带功能：设置 ▸ 通用 ▸ Show Profile ID。原生版收到消息时不会因为你在别的设备在线而推迟通知，所以不需要 AyuGram 的“关闭通知延迟”。
 
@@ -37,8 +51,11 @@ IGram 是 [telegram-macos](https://github.com/TelegramMessenger/telegram-macos) 
 - `packages/TelegramUtils/Sources/TelegramUtils/IGramRuntime.swift`：幽灵模式、主播模式、删除标记、编辑记录存储，以及界面开关 `IGramInterface`（回复图案、相似频道、文件夹）
 - `packages/SettingsUI/Sources/SettingsUI/IGramSettingsSearch.swift`：设置搜索里的 IGram 选项
 - `packages/SettingsUI/Sources/SettingsUI/Loom/settings.igram.loom`、`igram.edithistory.loom` 和 `IGramSettingsLoomLibrary.swift`：设置页和编辑记录弹窗
-- `packages/LoomTelegram/Sources/LoomTelegram/IGramLibraries.swift`：两个 Loom 库的声明
-- `packages/ChatUI/Sources/ChatUI/IGramChatMenuItems.swift`：消息右键菜单里的“编辑记录”
+- `packages/LoomTelegram/Sources/LoomTelegram/IGramLibraries.swift`：IGram 的 Loom 库声明
+- `packages/TelegramUtils/Sources/TelegramUtils/IGramFeatures.swift`：标记、消息过滤、拉黑名单、已删除消息列表、贴纸包作者、Google 翻译
+- `packages/SettingsUI/Sources/SettingsUI/Loom/igram.marks.loom`、`igram.filters.loom`、`igram.menu.loom`、`igram.font.loom`、`igram.openpeer.loom`：设置的子页面
+- `packages/ChatUI/Sources/ChatUI/IGramChatMenuItems.swift`：消息右键菜单（编辑记录、消息截图、回调数据、贴纸包作者、隐藏菜单项）、聊天标题菜单、发送前确认
+- `packages/ChatUI/Sources/ChatUI/Loom/igram.deleted.loom` 和 `IGramDeletedLoomLibrary.swift`：已删除的消息列表
 - `packages/Localization/Sources/Localization/IGramLocalization.swift`：`IGram.*` 字符串的简体中文
 
 ## TelegramCore 补丁

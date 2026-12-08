@@ -5,6 +5,7 @@ import Postbox
 import SwiftSignalKit
 import TelegramContext
 import TelegramCore
+import TGUIKit
 
 public enum IGramRuntime {
     private static var isInstalled = false
@@ -17,6 +18,7 @@ public enum IGramRuntime {
         IGramCoreHooks.shared.setEditObserver { mediaBoxBasePath, version in
             IGramEditHistory.shared.record(mediaBoxBasePath: mediaBoxBasePath, version: version)
         }
+        engineExperimentalInternalTranslationService = IGramGoogleTranslationService()
         apply(IGramSettings.shared.current)
         IGramGhostMenu.shared.install()
         settingsDisposable.set((IGramSettings.shared.signal |> deliverOnMainQueue).start(next: { state in
@@ -36,6 +38,8 @@ public enum IGramRuntime {
             DateSelectorUtil.chatDateFormatter.timeStyle = timeStyle
         }
         IGramStreamerMode.shared.update(enabled: state.streamerMode)
+        let codeFont = state.monospaceFont.trimmingCharacters(in: .whitespacesAndNewlines)
+        ThemeFonts.customCodeFontName = codeFont.isEmpty ? nil : codeFont
     }
 }
 
@@ -150,6 +154,9 @@ public enum IGramGhost {
     public static func observeSentMessages(context: any AccountContextProtocol, peerId: PeerId, threadId: Int64?) -> Disposable {
         let account = context.account
         let engine = context.engine
+        if IGramSettings.shared.current.hideBlockedUsers {
+            IGramBlockedPeers.shared.observe(context.blockedPeersContext)
+        }
         return (account.pendingMessageManager.deliveredMessageEvents(peerId: peerId)
         |> deliverOnMainQueue).start(next: { delivered in
             guard delivered.contains(where: { !$0.isPendingProcessing }) else { return }

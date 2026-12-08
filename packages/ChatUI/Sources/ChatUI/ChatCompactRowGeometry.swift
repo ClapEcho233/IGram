@@ -1,6 +1,7 @@
 import Cocoa
 import CoreText
 import LoomUI
+import TelegramUtils
 
 struct ChatCompactRowGeometry: Equatable {
     struct Right: Equatable {
@@ -116,7 +117,7 @@ struct ChatCompactRowGeometry: Equatable {
 
     static func blockWidth(rowWidth: CGFloat, sideButtons: Int) -> CGFloat {
         let temp = rowWidth - leftInset - innerInset - (20 + 10 + additionInset) - 20 - 35 * CGFloat(sideButtons)
-        return min(temp, minBlockWidth)
+        return min(temp, IGramInterface.blockWidthLimit(minBlockWidth))
     }
 
     static let listColumnMaxWidth: CGFloat = 800

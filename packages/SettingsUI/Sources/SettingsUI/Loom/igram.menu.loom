@@ -1,0 +1,37 @@
+title "IGram.MenuItems.Title"
+meta analytics = "settings.igram.menu"
+
+import igramSettings
+
+state data = ["ready": false, "hiddenMenuItems": []] from igramSettings.state()
+
+func items() = [
+    ["key": "reply", "title": "Message.Context.Reply1"],
+    ["key": "quote", "title": "Chat.Message.Context.Quote"],
+    ["key": "copy", "title": "Chat.Context.CopyText"],
+    ["key": "copyLink", "title": "MessageContext.CopyMessageLink1"],
+    ["key": "translate", "title": "Chat.Context.Translate"],
+    ["key": "forward", "title": "Message.Context.Forward"],
+    ["key": "pin", "title": "Message.Context.Pin"],
+    ["key": "select", "title": "Message.Context.Select"],
+    ["key": "edit", "title": "Message.Context.Edit"],
+    ["key": "save", "title": "Chat.Context.SaveMedia"],
+    ["key": "report", "title": "Message.Context.Report"],
+    ["key": "delete", "title": "Message.Context.Delete"],
+]
+
+on toggle(id) { igramSettings.toggleMenuItem(id) }
+
+SettingsScreen {
+    if data.ready {
+        SectionGap().frame(height: 16)
+        Header(text: l10n("IGram.MenuItems.Header"))
+        Card {
+            for item, i in items() key item.key {
+                if i > 0 { RowSeparator() }
+                SwitchRow(title: l10n(item.title), on: !contains(data.hiddenMenuItems, item.key), id: item.key)
+            }
+        }
+        Footer(text: l10n("IGram.MenuItems.Footer"))
+    }
+}

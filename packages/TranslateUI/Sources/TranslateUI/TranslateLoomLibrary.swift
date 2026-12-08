@@ -207,6 +207,7 @@ func translateConfigStyles(from context: any AccountContextProtocol) -> [Transla
 
 func translateBlocks(context: any AccountContextProtocol, from: String?, to: String, blocks: [(String, [MessageTextEntity])], configState: AppConfigTranslateState, tone: TranslationTone = .neutral) -> Signal<(detect: String?, result: String, entities: [MessageTextEntity]), Translate.Error> {
     var signals: [Signal<(detect: String?, result: String, entities: [MessageTextEntity]), Translate.Error>] = []
+    let configState = IGramTranslator.usesLocalService ? AppConfigTranslateState.alternative : configState
     for block in blocks {
         switch configState {
         case .enabled:
@@ -804,7 +805,7 @@ enum TranslateLoomLibrary {
                     return (detect: nil, result: result.0, entities: result.1)
                 }
             } else if let messageId {
-                signal = context.engine.messages.translate(text: current.text, toLang: current.to, tone: current.tone, messageId: messageId)
+                signal = IGramTranslator.translate(engine: context.engine, text: current.text, toLang: current.to, tone: current.tone, messageId: messageId)
                 |> mapError { _ -> Translate.Error in
                     return .generic
                 }

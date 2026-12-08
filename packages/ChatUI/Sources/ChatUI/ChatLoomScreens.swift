@@ -28,6 +28,9 @@ public enum ChatLoomScreens {
             return FactCheckLoomLibrary.make(context: context, messageId: messageId)
         })
         LoomScreenRegistry.register("chat.newcontact", bundle: .module)
+        LoomScreenRegistry.register("igram.deleted", bundle: .module, makeLibraries: { context, _ in
+            IGramDeletedLoomLibrary.make(context: context)
+        })
         LoomScreenRegistry.register("chat.rich_editor.code_language", bundle: .module)
         LoomScreenRegistry.register("chat.vcard", bundle: .module, makeLibraries: { _, arguments in
             VCardLoomLibrary.make(arguments: arguments)

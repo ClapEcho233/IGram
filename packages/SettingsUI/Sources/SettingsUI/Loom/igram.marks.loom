@@ -1,0 +1,24 @@
+title "IGram.Marks.Title"
+meta analytics = "settings.igram.marks"
+
+import igramSettings
+
+state deletedMark = ""
+state editedMark = ""
+
+on input(id, text) { igramSettings.setText(id, text) }
+
+SettingsScreen {
+    SectionGap().frame(height: 16)
+    Header(text: l10n("IGram.Marks.Deleted"))
+    Card {
+        InputRow(text: $deletedMark, id: "deletedMark", placeholder: l10n("IGram.Marks.DeletedPlaceholder"), limit: 16)
+    }
+    Footer(text: l10n("IGram.Marks.DeletedFooter"))
+    SectionGap().frame(height: 16)
+    Header(text: l10n("IGram.Marks.Edited"))
+    Card {
+        InputRow(text: $editedMark, id: "editedMark", placeholder: l10n("IGram.Marks.EditedPlaceholder"), limit: 16)
+    }
+    Footer(text: l10n("IGram.Marks.EditedFooter"))
+}

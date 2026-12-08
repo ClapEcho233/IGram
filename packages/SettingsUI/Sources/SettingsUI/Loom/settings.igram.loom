@@ -7,13 +7,46 @@ meta swipeBackUsesDistanceThreshold = true
 import igramSettings
 import ui
 
-state data = ["ready": false, "ghost": false, "sendReadMessages": true, "sendReadStories": true, "sendOnlinePackets": true, "sendTypingStatus": true, "sendOfflineAfterOnline": false, "markReadAfterAction": true, "useScheduledMessages": false, "alertBeforeOpeningStory": false, "saveDeletedMessages": true, "saveEditsHistory": true, "deletedMark": "", "streamerMode": false, "showMessageSeconds": false, "simpleQuotesAndReplies": false, "disableAds": true, "disableStories": false, "localPremium": false, "hideSimilarChannels": false, "hideAllChatsFolder": false, "hideFolderUnreadCounters": false] from igramSettings.state()
+state data = ["ready": false, "ghost": false, "sendReadMessages": true, "sendReadStories": true, "sendOnlinePackets": true, "sendTypingStatus": true, "sendOfflineAfterOnline": false, "markReadAfterAction": true, "useScheduledMessages": false, "alertBeforeOpeningStory": false, "saveDeletedMessages": true, "saveEditsHistory": true, "deletedMark": "", "streamerMode": false, "showMessageSeconds": false, "simpleQuotesAndReplies": false, "disableAds": true, "disableStories": false, "localPremium": false, "hideSimilarChannels": false, "hideAllChatsFolder": false, "hideFolderUnreadCounters": false, "editedMark": "", "messageFiltersEnabled": false, "messageFilters": [], "hideBlockedUsers": false, "translationProvider": "telegram", "confirmStickers": false, "confirmVoice": false, "hiddenMenuItems": [], "monospaceFont": "", "wideMessages": false, "avatarCorners": 50, "serviceMessageTime": false] from igramSettings.state()
 
 state focus = ""
 
 on appear() { if focus != "" { ui.reveal(focus) } }
 
 on toggle(id) { igramSettings.toggle(id) }
+
+func providerTitle(provider) = provider == "google" ? l10n("IGram.Settings.Translation.Google") : l10n("IGram.Settings.Translation.Telegram")
+
+func cornersTitle(corners) = corners >= 50 ? l10n("IGram.Settings.Avatars.Circle") : (corners > 0 ? l10n("IGram.Settings.Avatars.Rounded") : l10n("IGram.Settings.Avatars.Square"))
+
+func marksValue() = (data.deletedMark != "" ? data.deletedMark : l10n("IGram.Settings.Marks.None")) + " · " + (data.editedMark != "" ? data.editedMark : l10n("IGram.Settings.Marks.Default"))
+
+func filtersValue() = data.messageFiltersEnabled || data.hideBlockedUsers ? str(count(data.messageFilters)) : l10n("IGram.Settings.Off")
+
+on open(id) {
+    if id == "marks" { ui.push("igram.marks", ["deletedMark": data.deletedMark, "editedMark": data.editedMark]) }
+    if id == "deletedMessages" { ui.open("igram.deleted", ["peerId": 0], "modal") }
+    if id == "filters" { ui.push("igram.filters") }
+    if id == "menuItems" { ui.push("igram.menu") }
+    if id == "monospaceFont" { ui.push("igram.font", ["font": data.monospaceFont]) }
+    if id == "openPeer" { ui.push("igram.openpeer") }
+    if id == "markAllRead" { ui.confirm("markAllReadConfirmed", nil, l10n("IGram.Settings.MarkAllRead.Confirm"), l10n("IGram.Settings.MarkAllRead.Button")) }
+}
+
+on select(id) {
+    if id == "translationProvider" {
+        ui.menu("pickProvider", [["title": providerTitle("telegram"), "id": "telegram", "checked": data.translationProvider != "google"], ["title": providerTitle("google"), "id": "google", "checked": data.translationProvider == "google"]])
+    }
+    if id == "avatarCorners" {
+        ui.menu("pickCorners", [["title": cornersTitle(50), "id": 50, "checked": data.avatarCorners >= 50], ["title": cornersTitle(25), "id": 25, "checked": data.avatarCorners > 0 && data.avatarCorners < 50], ["title": cornersTitle(0), "id": 0, "checked": data.avatarCorners == 0]])
+    }
+}
+
+on pickProvider(id) { igramSettings.setTranslationProvider(id) }
+
+on pickCorners(id) { igramSettings.setAvatarCorners(id) }
+
+on markAllReadConfirmed() { igramSettings.markAllRead() }
 
 SettingsScreen {
     if data.ready {
@@ -54,8 +87,28 @@ SettingsScreen {
             SwitchRow(title: l10n("IGram.Settings.History.SaveDeleted"), on: data.saveDeletedMessages, id: "saveDeletedMessages")
             RowSeparator()
             SwitchRow(title: l10n("IGram.Settings.History.SaveEdits"), on: data.saveEditsHistory, id: "saveEditsHistory")
+            RowSeparator()
+            LinkRow(title: l10n("IGram.Settings.Marks"), id: "marks", value: marksValue())
+            if data.saveDeletedMessages {
+                RowSeparator()
+                LinkRow(title: l10n("IGram.Settings.DeletedMessages"), id: "deletedMessages")
+            }
         }
         Footer(text: l10n("IGram.Settings.History.Footer", data.deletedMark))
+        SectionGap().frame(height: 16)
+        Header(text: l10n("IGram.Settings.Chats.Header"))
+        Card {
+            LinkRow(title: l10n("IGram.Settings.Filters"), id: "filters", value: filtersValue())
+            RowSeparator()
+            SelectorRow(title: l10n("IGram.Settings.Translation"), value: providerTitle(data.translationProvider), id: "translationProvider")
+            RowSeparator()
+            SwitchRow(title: l10n("IGram.Settings.ConfirmStickers"), on: data.confirmStickers, id: "confirmStickers")
+            RowSeparator()
+            SwitchRow(title: l10n("IGram.Settings.ConfirmVoice"), on: data.confirmVoice, id: "confirmVoice")
+            RowSeparator()
+            LinkRow(title: l10n("IGram.Settings.MenuItems"), id: "menuItems", value: count(data.hiddenMenuItems) > 0 ? str(count(data.hiddenMenuItems)) : "")
+        }
+        Footer(text: l10n("IGram.Settings.Chats.Footer"))
         SectionGap().frame(height: 16)
         Header(text: l10n("IGram.Settings.Appearance.Header"))
         Card {
@@ -64,6 +117,14 @@ SettingsScreen {
             SwitchRow(title: l10n("IGram.Settings.Appearance.Streamer"), on: data.streamerMode, id: "streamerMode")
             RowSeparator()
             SwitchRow(title: l10n("IGram.Settings.Appearance.SimpleReplies"), on: data.simpleQuotesAndReplies, id: "simpleQuotesAndReplies")
+            RowSeparator()
+            SwitchRow(title: l10n("IGram.Settings.Appearance.ServiceTime"), on: data.serviceMessageTime, id: "serviceMessageTime")
+            RowSeparator()
+            SwitchRow(title: l10n("IGram.Settings.Appearance.Wide"), on: data.wideMessages, id: "wideMessages")
+            RowSeparator()
+            SelectorRow(title: l10n("IGram.Settings.Avatars"), value: cornersTitle(data.avatarCorners), id: "avatarCorners")
+            RowSeparator()
+            LinkRow(title: l10n("IGram.Settings.Font"), id: "monospaceFont", value: data.monospaceFont != "" ? data.monospaceFont : l10n("IGram.Settings.Font.System"))
         }
         Footer(text: l10n("IGram.Settings.Appearance.Footer"))
         SectionGap().frame(height: 16)
@@ -86,6 +147,13 @@ SettingsScreen {
             SwitchRow(title: l10n("IGram.Settings.Folders.HideCounters"), on: data.hideFolderUnreadCounters, id: "hideFolderUnreadCounters")
         }
         Footer(text: l10n("IGram.Settings.Folders.Footer"))
+        SectionGap().frame(height: 16)
+        Header(text: l10n("IGram.Settings.Tools.Header"))
+        Card {
+            LinkRow(title: l10n("IGram.Settings.OpenPeer"), id: "openPeer")
+            RowSeparator()
+            ActionRow(title: l10n("IGram.Settings.MarkAllRead"), id: "markAllRead")
+        }
         SectionGap().frame(height: 16)
         Card {
             ActionRow(title: l10n("IGram.Settings.Reset"), id: "reset", color: "red").onTap { igramSettings.reset() }
