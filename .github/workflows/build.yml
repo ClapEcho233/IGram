@@ -219,6 +219,9 @@ jobs:
       - name: Select Xcode
         run: bash scripts/ci/select-xcode.sh --with-metal
 
+      - name: Turn off Spotlight indexing
+        run: sudo mdutil -a -i off || true
+
       - name: Free disk space
         run: bash scripts/ci/free-disk.sh
 
@@ -227,6 +230,14 @@ jobs:
 
       - name: Install build dependencies
         run: bash scripts/ci/install-deps.sh
+
+      - name: Restore Swift package manifest cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/Library/Caches/org.swift.swiftpm/manifests
+          key: swiftpm-manifests-${{ env.XCODE_BUILD }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            swiftpm-manifests-${{ env.XCODE_BUILD }}-
 
       - name: Apply compatibility and IGram patches
         env:
@@ -262,6 +273,13 @@ jobs:
       - name: Report runner health
         if: failure() || cancelled()
         run: bash scripts/ci/runner-health.sh
+
+      - name: Save Swift package manifest cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/Library/Caches/org.swift.swiftpm/manifests
+          key: swiftpm-manifests-${{ env.XCODE_BUILD }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Package artifact
         id: package

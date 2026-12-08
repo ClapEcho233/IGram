@@ -76,9 +76,10 @@ scripts/igram-core-patch.sh check
 ### 任务划分与缓存
 
 - `frameworks` 任务只负责原生库（tg_owt、FFmpeg、td 等）。缓存键命中时它在几分钟内结束；未命中时先恢复最接近的旧缓存、增量编译，编完立即保存缓存，不受后面应用编译成败影响。
-- `build` 任务在一台新的 runner 上恢复这份缓存（缺失即失败），再编译 `Telegram.app`。冷编原生库约 1 小时，放在同一台机器上接着编应用时，曾两次在 “Resolve Package Graph” 阶段被取消。
+- `build` 任务在一台新的 runner 上恢复这份缓存（缺失即失败），再编译 `Telegram.app`。冷编原生库约 1 小时，单独成一个任务后，应用编译即使失败也不用重编原生库。
 - GitHub 的缓存按分支隔离：`master` 存的缓存所有分支都能用，`ci/**` 分支存的只有本分支能用。所以 `master` 至少要成功跑完一次 `frameworks` 任务。
 - 应用编译期间每 5 分钟打印一次 runner 的磁盘、内存压力、swap 和占用内存最多的进程（`scripts/ci/runner-health.sh`），失败或取消时再打印一次。
+- 托管 runner 只有 3 核 7 GB。“Resolve Package Graph” 要编译约 270 个本地包的 `Package.swift`，冷启动时 swap 会到 3 GB，机器卡到任务被取消。所以 `build` 任务会恢复 SwiftPM 的清单缓存（`~/Library/Caches/org.swift.swiftpm/manifests`），并且无论成功、失败还是取消都会保存一次：即使这次被取消，已编好的清单也会留给下一次。同时关闭 Spotlight 索引，减少额外的 IO。
 
 ### Secrets 与 Variables 配置
 
