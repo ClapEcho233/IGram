@@ -5,17 +5,23 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
 
 configuration="${CONFIGURATION:-Release}"
+destination="platform=macOS,arch=arm64"
+only_active_arch=YES
+if [ "$(uname -m)" != "arm64" ]; then
+    destination="generic/platform=macOS"
+    only_active_arch=NO
+fi
 args=(
     -workspace "$root/Telegram-Mac.xcworkspace"
     -scheme Telegram
     -configuration "$configuration"
-    -destination "platform=macOS,arch=arm64"
+    -destination "$destination"
     -derivedDataPath "$root/build/DD"
     -skipPackagePluginValidation
     -skipMacroValidation
     -disableAutomaticPackageResolution
     ARCHS=arm64
-    ONLY_ACTIVE_ARCH=YES
+    "ONLY_ACTIVE_ARCH=$only_active_arch"
 )
 
 if [ "${XCODE_MAJOR:-0}" -ge 27 ]; then
