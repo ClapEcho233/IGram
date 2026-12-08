@@ -47,20 +47,20 @@ if [ -n "${TELEGRAM_API_ID:-}" ] || [ -n "${TELEGRAM_API_HASH:-}" ]; then
         "$config_swift"
 fi
 
-if [ "${HAS_SIGNING_CERT:-false}" = "true" ]; then
-    if [ -z "${APPLE_TEAM_ID:-}" ]; then
-        echo "APPLE_TEAM_ID is required when signing with a certificate" >&2
-        exit 1
-    fi
+if [ -n "${APPLE_TEAM_ID:-}" ]; then
     if [[ ! "$APPLE_TEAM_ID" =~ ^[A-Z0-9]{10}$ ]]; then
         echo "Invalid APPLE_TEAM_ID format" >&2
         exit 1
     fi
     for target in \
         "$root/Telegram-Mac/Telegram-Mac.entitlements" \
+        "$root/Telegram-Mac/Telegram-Sandbox.entitlements" \
         "$root/TelegramShare/TelegramShare.entitlements" \
         "$config_swift" \
         "$root/packages/LocalAgent/Sources/LocalAgent/LocalAgentClient.swift"; do
         sed -i '' "s/6N38VWS5BX/${APPLE_TEAM_ID}/g" "$target"
     done
+elif [ "${HAS_SIGNING_CERT:-false}" = "true" ]; then
+    echo "APPLE_TEAM_ID is required when signing with a certificate" >&2
+    exit 1
 fi

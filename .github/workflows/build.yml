@@ -226,6 +226,10 @@ jobs:
             echo "- Artifact: \`${ARTIFACT_NAME:-none}\`"
             if [ "${HAS_SIGNING_CERT:-false}" != "true" ]; then
               echo ""
-              echo "> Unsigned build (CODE_SIGNING_ALLOWED=NO) for compile verification only. Configure MACOS_CERTIFICATE_P12_BASE64, MACOS_CERTIFICATE_PASSWORD, and APPLE_TEAM_ID for a usable app."
+              if [ -n "${APPLE_TEAM_ID:-}" ]; then
+                echo "> Unsigned build (CODE_SIGNING_ALLOWED=NO) compiled with APPLE_TEAM_ID for local signing. Run bash scripts/ci/sign-local.sh Telegram.app after extracting."
+              else
+                echo "> Unsigned build (CODE_SIGNING_ALLOWED=NO) for compile verification only. Configure APPLE_TEAM_ID for local signing, or add MACOS_CERTIFICATE_P12_BASE64 and MACOS_CERTIFICATE_PASSWORD for cloud signing."
+              fi
             fi
           } >> "$GITHUB_STEP_SUMMARY"

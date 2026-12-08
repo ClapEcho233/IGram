@@ -72,23 +72,29 @@ scripts/igram-core-patch.sh check
 
 | 类型 | 名称 | 说明 |
 |---|---|---|
-| Secret | `MACOS_CERTIFICATE_P12_BASE64` | 从本机钥匙串导出的 `Apple Development` 证书 `.p12` 的 Base64 内容（可本地执行 `base64 -i cert.p12 \| gh secret set MACOS_CERTIFICATE_P12_BASE64`） |
-| Secret | `MACOS_CERTIFICATE_PASSWORD` | 导出 `.p12` 时设置的密码 |
-| Variable | `APPLE_TEAM_ID` | Apple 开发者团队 ID（例如 `DR3D7VMQ32`），CI 会将其替换到两个 entitlements、`Config.swift` 和 `LocalAgentClient.swift` |
+| Variable | `APPLE_TEAM_ID` | Apple 开发者团队 ID（例如 `DR3D7VMQ32`）；只要设置它，CI 就会把团队 ID 替换进 `Config.swift`、`LocalAgentClient.swift` 和 entitlements，供本机或云端签名沿用对应 App Group 容器 |
+| Secret | `MACOS_CERTIFICATE_P12_BASE64` | 可选；若希望云端直接签名，填入从本机钥匙串导出的 `Apple Development` 证书 `.p12` Base64 内容 |
+| Secret | `MACOS_CERTIFICATE_PASSWORD` | 可选；配合 `MACOS_CERTIFICATE_P12_BASE64` 使用的 `.p12` 密码 |
 | Secret | `TELEGRAM_API_ID` | 可选；个人 Telegram `api_id`（必须与 `TELEGRAM_API_HASH` 和 `ARTIFACT_PASSWORD` 同时配置） |
 | Secret | `TELEGRAM_API_HASH` | 可选；个人 Telegram `api_hash` |
 | Secret | `ARTIFACT_PASSWORD` | 可选（注入 API 凭据时必填）；设置后产物会以 `7z a -p -mhe=on` 加密为 `.7z` 再上传，避免公开仓库的 artifact 泄露凭据 |
 | Variable | `TELEGRAM_IOS_REF` | 可选；覆盖默认的公开 `Telegram-iOS` 提交哈希 |
 | Variable | `LOOM_REF` | 可选；覆盖默认的 `packages/Loom` 检出策略 |
 
-- **未配置签名证书时**：工作流自动回退为 `CODE_SIGNING_ALLOWED=NO`，仅作为编译验证。未签名或 ad-hoc 签名的应用会被 macOS App Group 容器保护拦截，打开后无法正常读写数据，不能作为正式产物使用。
-- **使用本机相同 Team ID 签名时**：下载的产物可直接沿用本机现有的 `~/Library/Group Containers/<TEAM_ID>.ru.keepcoder.Telegram` 登录会话。
+- **本地签名（推荐，不上传证书到云端）**：仅配置 Variable `APPLE_TEAM_ID`（如 `DR3D7VMQ32`），CI 以 `CODE_SIGNING_ALLOWED=NO` 出包但已将团队 ID 编入二进制。下载解压后在本机执行：
+
+```bash
+bash scripts/ci/sign-local.sh /path/to/Telegram.app
+```
+
+  脚本会自动使用本机钥匙串中的 `Apple Development` 证书由内而外重签全部动态库、XPC 服务、分享扩展和主程序，去除隔离属性，并直接沿用本机现有的 `~/Library/Group Containers/<TEAM_ID>.ru.keepcoder.Telegram` 登录会话。
+- **未签名产物**：未签名或 ad-hoc 签名的应用会被 macOS App Group 容器保护拦截，无法正常读写数据，必须先本地签名或配置云端证书后使用。
 
 ### 下载与运行产物
 
 - 在对应 Actions 运行页面的 **Artifacts** 下载 `IGram-<短sha>-<配置>`（保留 14 天）。
 - 若启用了 `ARTIFACT_PASSWORD`，下载后得到 `.7z` 加密包，先执行 `7z x IGram-*.7z` 解密得到 `.zip`，再解压出 `Telegram.app`。
-- 开发证书签名的产物未经 Apple 公证，首次运行前需去除隔离属性或在 Finder 中右键 ▸ 打开：
+- 本地签名直接运行 `bash scripts/ci/sign-local.sh Telegram.app`（脚本会自动移除 `com.apple.quarantine`）；若使用云端开发证书签名，产物未经 Apple 公证，首次运行前需去除隔离属性或在 Finder 中右键 ▸ 打开：
 
 ```bash
 xattr -dr com.apple.quarantine Telegram.app
