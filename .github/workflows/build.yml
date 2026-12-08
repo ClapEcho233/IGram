@@ -18,13 +18,6 @@ on:
         description: Loom git ref
         type: string
         default: ''
-      runner:
-        description: Runner for the native frameworks and app build
-        type: choice
-        default: xcode-27
-        options:
-          - xcode-27
-          - macos-26-intel
   push:
     branches:
       - master
@@ -40,7 +33,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: igram-build-${{ github.ref }}-${{ inputs.runner || 'xcode-27' }}
+  group: igram-build-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -121,7 +114,7 @@ jobs:
   frameworks:
     needs: gate
     if: needs.gate.outputs.should_run == 'true'
-    runs-on: ${{ inputs.runner || 'xcode-27' }}
+    runs-on: xcode-27
     timeout-minutes: 240
     env:
       TELEGRAM_IOS_REF: ${{ inputs.telegram_ios_ref || vars.TELEGRAM_IOS_REF || '4334a025cfdfcbf10ed5d98d5f07914797e7c19f' }}
@@ -193,7 +186,7 @@ jobs:
   build:
     needs: [gate, frameworks]
     if: needs.gate.outputs.should_run == 'true'
-    runs-on: ${{ inputs.runner || 'xcode-27' }}
+    runs-on: xcode-27
     timeout-minutes: 360
     env:
       CONFIGURATION: ${{ inputs.configuration || 'Release' }}

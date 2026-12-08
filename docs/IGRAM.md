@@ -69,7 +69,7 @@ scripts/igram-core-patch.sh check
 ### 触发方式
 
 - 推送到 `master` 或 `ci/**` 分支。
-- 手动触发（`workflow_dispatch`），可指定 `configuration`（`Release` / `Debug`，默认 `Release`）、`telegram_ios_ref`、`loom_ref` 和 `runner`。`runner` 默认 `xcode-27`（M1 3 核 7 GB，Xcode 27）；选 `macos-26-intel`（Intel 4 核 14 GB，Xcode 26.6）时，原生库和应用都在 Intel 上编译，应用仍然只出 arm64。两种 runner 的缓存互不共用，也不会互相取消。
+- 手动触发（`workflow_dispatch`），可指定 `configuration`（`Release` / `Debug`，默认 `Release`）、`telegram_ios_ref`、`loom_ref`。
 - `Sync upstream` 工作流成功后经 `workflow_run` 自动触发（仅当 `master` 出现尚未构建成功的新提交时才实际执行）。
 - 同一分支开启 `concurrency` 并发取消，新提交会自动取消旧运行。
 
