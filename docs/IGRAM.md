@@ -87,8 +87,9 @@ scripts/igram-core-patch.sh check
 
 - 推送到 `master` 或 `ci/**` 分支。
 - 手动触发（`workflow_dispatch`），可指定 `configuration`（`Release` / `Debug`，默认 `Release`）、`telegram_ios_ref`、`loom_ref`。
-- `Sync upstream` 工作流成功后经 `workflow_run` 自动触发（仅当 `master` 出现尚未构建成功的新提交时才实际执行）。
-- 同一分支开启 `concurrency` 并发取消，新提交会自动取消旧运行。
+- `Sync upstream` 工作流（每 6 小时）成功后经 `workflow_run` 自动触发：只有当 `master` 的最新提交既没有构建成功、也没有正在进行的构建时才实际执行。
+- 推送和手动触发按分支开启 `concurrency` 并发取消，新提交会自动取消同一分支的旧运行。同步触发的运行单独排队，从不取消正在进行的构建。
+- GitHub 偶尔在 15 分钟内分配不到 `xcode-27` runner（注解为 “The job was not acquired by Runner”），这样失败的运行会由 `Retry IGram build` 工作流自动重跑失败的任务，最多到第 3 次尝试。
 
 ### 任务划分与缓存
 
