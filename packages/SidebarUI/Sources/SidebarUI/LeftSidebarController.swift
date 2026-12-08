@@ -308,7 +308,8 @@ public final class LeftSidebarController: SidebarViewController<LeftSidebarView>
         }
         session.move = { from, to in
             _ = context.engine.peers.updateChatListFiltersInteractively({ filters in
-                return sidebarReorderedFilters(filters, from: from, to: to, rangeLocation: 0, offset: 0)
+                let move = IGramInterface.storedFolderMove(from: from, to: to, in: filters)
+                return sidebarReorderedFilters(filters, from: move.from, to: move.to, rangeLocation: 0, offset: 0)
             }).start()
         }
 

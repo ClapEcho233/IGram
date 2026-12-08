@@ -1890,7 +1890,7 @@ open class ChatController<Context: AccountContextProtocol>: TelegramGenericViewC
         }
         
         let recommendedChannels: Signal<RecommendedChannels?, NoError>
-        if peerId.namespace == Namespaces.Peer.CloudChannel {
+        if peerId.namespace == Namespaces.Peer.CloudChannel, IGramInterface.showsSimilarChannels {
             recommendedChannels = context.engine.peers.recommendedChannels(peerId: peerId)
         } else {
             recommendedChannels = .single(nil)

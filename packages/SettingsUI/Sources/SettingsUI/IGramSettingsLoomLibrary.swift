@@ -26,9 +26,13 @@ enum IGramSettingsLoomLibrary {
             "deletedMark": .string(state.deletedMark),
             "streamerMode": .bool(state.streamerMode),
             "showMessageSeconds": .bool(state.showMessageSeconds),
+            "simpleQuotesAndReplies": .bool(state.simpleQuotesAndReplies),
             "disableAds": .bool(state.disableAds),
             "disableStories": .bool(state.disableStories),
             "localPremium": .bool(state.localPremium),
+            "hideSimilarChannels": .bool(state.hideSimilarChannels),
+            "hideAllChatsFolder": .bool(state.hideAllChatsFolder),
+            "hideFolderUnreadCounters": .bool(state.hideFolderUnreadCounters),
         ]
         return .record(fields)
     }
@@ -48,9 +52,13 @@ enum IGramSettingsLoomLibrary {
         case "saveEditsHistory": state.saveEditsHistory.toggle()
         case "streamerMode": state.streamerMode.toggle()
         case "showMessageSeconds": state.showMessageSeconds.toggle()
+        case "simpleQuotesAndReplies": state.simpleQuotesAndReplies.toggle()
         case "disableAds": state.disableAds.toggle()
         case "disableStories": state.disableStories.toggle()
         case "localPremium": state.localPremium.toggle()
+        case "hideSimilarChannels": state.hideSimilarChannels.toggle()
+        case "hideAllChatsFolder": state.hideAllChatsFolder.toggle()
+        case "hideFolderUnreadCounters": state.hideFolderUnreadCounters.toggle()
         default: break
         }
     }

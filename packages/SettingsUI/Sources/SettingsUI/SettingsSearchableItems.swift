@@ -30,6 +30,7 @@ enum SettingsSearchableItemIcon {
     case passport
     case support
     case faq
+    case igram
 }
 
 
@@ -644,6 +645,8 @@ func settingsSearchableItems<Context: AccountContextProtocol>(context: Context, 
             
             let languageItems = languageSearchableItems(context: context, localizations: localizations)
             allItems.append(contentsOf: languageItems)
+
+            allItems.append(contentsOf: igramSearchableItems(context: context))
             
 
             let support = SettingsSearchableItem<Context>(id: .support(0), title: L.accountSettings.askQuestion, alternate: synonyms(L.settingsSearch.synonymsSupport), icon: .support, breadcrumbs: [], present: { context, _, present in

@@ -36,7 +36,7 @@ final class IGramSettingsFlowTests: XCTestCase {
         for key in ["sendOnlinePackets", "sendTypingStatus", "markReadAfterAction", "saveDeletedMessages", "saveEditsHistory", "disableAds"] {
             fields[key] = .bool(true)
         }
-        for key in ["sendOfflineAfterOnline", "useScheduledMessages", "alertBeforeOpeningStory", "streamerMode", "showMessageSeconds", "disableStories", "localPremium"] {
+        for key in ["sendOfflineAfterOnline", "useScheduledMessages", "alertBeforeOpeningStory", "streamerMode", "showMessageSeconds", "simpleQuotesAndReplies", "disableStories", "localPremium", "hideSimilarChannels", "hideAllChatsFolder", "hideFolderUnreadCounters"] {
             fields[key] = .bool(false)
         }
         return .record(fields)
@@ -83,7 +83,7 @@ final class IGramSettingsFlowTests: XCTestCase {
         let runtime = try runtime(h, "settings.igram")
         XCTAssertEqual(ids(runtime), [])
         h.push?(Self.state())
-        XCTAssertEqual(ids(runtime), ["ghost", "sendReadMessages", "sendReadStories", "sendOnlinePackets", "sendTypingStatus", "sendOfflineAfterOnline", "useScheduledMessages", "alertBeforeOpeningStory", "saveDeletedMessages", "saveEditsHistory", "showMessageSeconds", "streamerMode", "disableAds", "disableStories", "localPremium", "reset"])
+        XCTAssertEqual(ids(runtime), ["ghost", "sendReadMessages", "sendReadStories", "sendOnlinePackets", "sendTypingStatus", "sendOfflineAfterOnline", "useScheduledMessages", "alertBeforeOpeningStory", "saveDeletedMessages", "saveEditsHistory", "showMessageSeconds", "streamerMode", "simpleQuotesAndReplies", "disableAds", "disableStories", "localPremium", "hideSimilarChannels", "hideAllChatsFolder", "hideFolderUnreadCounters", "reset"])
         h.push?(Self.state(sendReadMessages: false))
         XCTAssertEqual(ids(runtime).firstIndex(of: "markReadAfterAction"), ids(runtime).firstIndex(of: "sendOfflineAfterOnline").map { $0 + 1 })
         h.push?(Self.state(sendReadStories: false))
@@ -95,10 +95,10 @@ final class IGramSettingsFlowTests: XCTestCase {
         let h = Harness()
         let runtime = try runtime(h, "settings.igram")
         h.push?(Self.state())
-        for id in ["ghost", "sendTypingStatus", "useScheduledMessages", "alertBeforeOpeningStory", "saveDeletedMessages", "streamerMode", "localPremium", "reset"] {
+        for id in ["ghost", "sendTypingStatus", "useScheduledMessages", "alertBeforeOpeningStory", "saveDeletedMessages", "streamerMode", "simpleQuotesAndReplies", "localPremium", "hideSimilarChannels", "hideAllChatsFolder", "hideFolderUnreadCounters", "reset"] {
             try tap(runtime, id)
         }
-        XCTAssertEqual(h.calls, ["toggle ghost", "toggle sendTypingStatus", "toggle useScheduledMessages", "toggle alertBeforeOpeningStory", "toggle saveDeletedMessages", "toggle streamerMode", "toggle localPremium", "reset"])
+        XCTAssertEqual(h.calls, ["toggle ghost", "toggle sendTypingStatus", "toggle useScheduledMessages", "toggle alertBeforeOpeningStory", "toggle saveDeletedMessages", "toggle streamerMode", "toggle simpleQuotesAndReplies", "toggle localPremium", "toggle hideSimilarChannels", "toggle hideAllChatsFolder", "toggle hideFolderUnreadCounters", "reset"])
     }
 
     func testEditHistoryListsNewestVersionFirst() throws {

@@ -395,12 +395,18 @@ enum L {
         static var settingsAppearanceFooter: String { Localization.translate(key: "IGram.Settings.Appearance.Footer", hash: 0x0fa8e302fc3d8766) }
         static var settingsAppearanceHeader: String { Localization.translate(key: "IGram.Settings.Appearance.Header", hash: 0xf7808667d4969a20) }
         static var settingsAppearanceSeconds: String { Localization.translate(key: "IGram.Settings.Appearance.Seconds", hash: 0x87b2182d2cf78bc4) }
+        static var settingsAppearanceSimpleReplies: String { Localization.translate(key: "IGram.Settings.Appearance.SimpleReplies", hash: 0x9cc07f55c8c4a8cc) }
         static var settingsAppearanceStreamer: String { Localization.translate(key: "IGram.Settings.Appearance.Streamer", hash: 0x30183c9ff2fa60ae) }
         static var settingsCleanUpDisableAds: String { Localization.translate(key: "IGram.Settings.CleanUp.DisableAds", hash: 0xf3d2d28c8c5b97df) }
         static var settingsCleanUpDisableStories: String { Localization.translate(key: "IGram.Settings.CleanUp.DisableStories", hash: 0xf2ac7654ba420600) }
         static var settingsCleanUpFooter: String { Localization.translate(key: "IGram.Settings.CleanUp.Footer", hash: 0xf1e812388a670272) }
         static var settingsCleanUpHeader: String { Localization.translate(key: "IGram.Settings.CleanUp.Header", hash: 0x7b15c1ac532e8fa9) }
+        static var settingsCleanUpHideSimilar: String { Localization.translate(key: "IGram.Settings.CleanUp.HideSimilar", hash: 0xf7212fbddbbb3c6f) }
         static var settingsCleanUpLocalPremium: String { Localization.translate(key: "IGram.Settings.CleanUp.LocalPremium", hash: 0x7bef35ff155ca732) }
+        static var settingsFoldersFooter: String { Localization.translate(key: "IGram.Settings.Folders.Footer", hash: 0x16f429abbbcaa3d8) }
+        static var settingsFoldersHeader: String { Localization.translate(key: "IGram.Settings.Folders.Header", hash: 0x6a8ea62d774f7c37) }
+        static var settingsFoldersHideAllChats: String { Localization.translate(key: "IGram.Settings.Folders.HideAllChats", hash: 0x47793174077f075b) }
+        static var settingsFoldersHideCounters: String { Localization.translate(key: "IGram.Settings.Folders.HideCounters", hash: 0x6c3706a5d01d5faf) }
         static var settingsGhostExtraFooter: String { Localization.translate(key: "IGram.Settings.Ghost.ExtraFooter", hash: 0xd8f2334c2a6b3f54) }
         static var settingsGhostFooter: String { Localization.translate(key: "IGram.Settings.Ghost.Footer", hash: 0x260bd806e9815ad3) }
         static var settingsGhostHeader: String { Localization.translate(key: "IGram.Settings.Ghost.Header", hash: 0x763e2ad0e3035e32) }

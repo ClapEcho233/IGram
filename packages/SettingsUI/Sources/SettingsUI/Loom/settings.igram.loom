@@ -5,8 +5,13 @@ meta commandBackKeyPassThrough = true
 meta swipeBackUsesDistanceThreshold = true
 
 import igramSettings
+import ui
 
-state data = ["ready": false, "ghost": false, "sendReadMessages": true, "sendReadStories": true, "sendOnlinePackets": true, "sendTypingStatus": true, "sendOfflineAfterOnline": false, "markReadAfterAction": true, "useScheduledMessages": false, "alertBeforeOpeningStory": false, "saveDeletedMessages": true, "saveEditsHistory": true, "deletedMark": "", "streamerMode": false, "showMessageSeconds": false, "disableAds": true, "disableStories": false, "localPremium": false] from igramSettings.state()
+state data = ["ready": false, "ghost": false, "sendReadMessages": true, "sendReadStories": true, "sendOnlinePackets": true, "sendTypingStatus": true, "sendOfflineAfterOnline": false, "markReadAfterAction": true, "useScheduledMessages": false, "alertBeforeOpeningStory": false, "saveDeletedMessages": true, "saveEditsHistory": true, "deletedMark": "", "streamerMode": false, "showMessageSeconds": false, "simpleQuotesAndReplies": false, "disableAds": true, "disableStories": false, "localPremium": false, "hideSimilarChannels": false, "hideAllChatsFolder": false, "hideFolderUnreadCounters": false] from igramSettings.state()
+
+state focus = ""
+
+on appear() { if focus != "" { ui.reveal(focus) } }
 
 on toggle(id) { igramSettings.toggle(id) }
 
@@ -57,6 +62,8 @@ SettingsScreen {
             SwitchRow(title: l10n("IGram.Settings.Appearance.Seconds"), on: data.showMessageSeconds, id: "showMessageSeconds")
             RowSeparator()
             SwitchRow(title: l10n("IGram.Settings.Appearance.Streamer"), on: data.streamerMode, id: "streamerMode")
+            RowSeparator()
+            SwitchRow(title: l10n("IGram.Settings.Appearance.SimpleReplies"), on: data.simpleQuotesAndReplies, id: "simpleQuotesAndReplies")
         }
         Footer(text: l10n("IGram.Settings.Appearance.Footer"))
         SectionGap().frame(height: 16)
@@ -67,8 +74,18 @@ SettingsScreen {
             SwitchRow(title: l10n("IGram.Settings.CleanUp.DisableStories"), on: data.disableStories, id: "disableStories")
             RowSeparator()
             SwitchRow(title: l10n("IGram.Settings.CleanUp.LocalPremium"), on: data.localPremium, id: "localPremium")
+            RowSeparator()
+            SwitchRow(title: l10n("IGram.Settings.CleanUp.HideSimilar"), on: data.hideSimilarChannels, id: "hideSimilarChannels")
         }
         Footer(text: l10n("IGram.Settings.CleanUp.Footer"))
+        SectionGap().frame(height: 16)
+        Header(text: l10n("IGram.Settings.Folders.Header"))
+        Card {
+            SwitchRow(title: l10n("IGram.Settings.Folders.HideAllChats"), on: data.hideAllChatsFolder, id: "hideAllChatsFolder")
+            RowSeparator()
+            SwitchRow(title: l10n("IGram.Settings.Folders.HideCounters"), on: data.hideFolderUnreadCounters, id: "hideFolderUnreadCounters")
+        }
+        Footer(text: l10n("IGram.Settings.Folders.Footer"))
         SectionGap().frame(height: 16)
         Card {
             ActionRow(title: l10n("IGram.Settings.Reset"), id: "reset", color: "red").onTap { igramSettings.reset() }

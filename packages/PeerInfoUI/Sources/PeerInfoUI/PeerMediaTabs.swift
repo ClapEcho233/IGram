@@ -6,6 +6,7 @@ import TelegramContext
 import HiddenChats
 import ChatHistoryModel
 import TelegramLinks
+import TelegramUtils
 
 func peerMediaAvailableTabs(context: any AccountContextProtocol, peerId: PeerId, threadInfo: ThreadInfo?, isProfileIntended: Bool, hasMembersPage: Bool, hasCommonGroups: Bool, hasSimilarChannels: Bool, hasSimilarBots: Bool, hasSaved: Bool, storyListContext: StoryListContext, archiveStoryListContext: StoryListContext?, tagsList: [PeerMediaCollectionMode]) -> Signal<[(tag: PeerMediaCollectionMode, exists: Bool, hasLoaded: Bool)], NoError> {
         let membersTab:Signal<(tag: PeerMediaCollectionMode, exists: Bool, hasLoaded: Bool), NoError>
@@ -97,7 +98,7 @@ func peerMediaAvailableTabs(context: any AccountContextProtocol, peerId: PeerId,
         }
         
         
-        if hasSimilarChannels, threadInfo == nil, peerId.namespace == Namespaces.Peer.CloudChannel {
+        if hasSimilarChannels, IGramInterface.showsSimilarChannels, threadInfo == nil, peerId.namespace == Namespaces.Peer.CloudChannel {
             similarChannels = context.engine.peers.recommendedChannels(peerId: peerId) |> map { channels -> (exist: Bool, loaded: Bool) in
                 return (exist: (channels?.channels.count ?? 0) > 0, loaded: true)
             } |> map { data -> (tag: PeerMediaCollectionMode, exists: Bool, hasLoaded: Bool) in
@@ -107,7 +108,7 @@ func peerMediaAvailableTabs(context: any AccountContextProtocol, peerId: PeerId,
             similarChannels = .single((tag: .similarChannels, exists: false, hasLoaded: true))
         }
         
-        if hasSimilarBots, threadInfo == nil, peerId.namespace == Namespaces.Peer.CloudUser {
+        if hasSimilarBots, IGramInterface.showsSimilarChannels, threadInfo == nil, peerId.namespace == Namespaces.Peer.CloudUser {
             similarBots = context.engine.peers.recommendedBots(peerId: peerId) |> map { bots -> (exist: Bool, loaded: Bool) in
                 return (exist: (bots?.bots.count ?? 0) > 0, loaded: true)
             } |> map { data -> (tag: PeerMediaCollectionMode, exists: Bool, hasLoaded: Bool) in

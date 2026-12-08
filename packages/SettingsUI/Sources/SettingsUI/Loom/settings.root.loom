@@ -21,7 +21,7 @@ state folders = nil
 state backingScale = 0
 state bottomInset = 0
 state results = ["items": [], "recent": false, "animated": false] from settingsSearch.results()
-let thumbs = ["profile": "icon.settingsProfile", "proxy": "icon.settingsProxy", "stickers": "icon.settingsStickers", "notifications": "icon.settingsNotifications", "privacy": "icon.settingsPrivacy", "data": "icon.settingsStorage", "appearance": "icon.settingsAppearance", "language": "icon.settingsLanguage", "support": "icon.settingsAskQuestion", "faq": "icon.settingsFaq"]
+let thumbs = ["profile": "icon.settingsProfile", "proxy": "icon.settingsProxy", "stickers": "icon.settingsStickers", "notifications": "icon.settingsNotifications", "privacy": "icon.settingsPrivacy", "data": "icon.settingsStorage", "appearance": "icon.settingsAppearance", "language": "icon.settingsLanguage", "support": "icon.settingsAskQuestion", "faq": "icon.settingsFaq", "igram": "icon.settingsPrivacy"]
 
 let sections = [
     "settings.data_storage": "data", "stickers.installed": "stickers", "settings.general": "general",

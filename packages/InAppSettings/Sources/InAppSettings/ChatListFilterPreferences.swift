@@ -198,10 +198,11 @@ private func makeChatListFilterItems(engine: TelegramEngine, accountManager: Acc
         return lhs.badgeEnabled == rhs.badgeEnabled
     })
     let excluded = excludedPeerIds(account: engine.account) |> distinctUntilChanged
-    let badges = combineLatest(engine.peers.updatedChatListFilters(), settings, excluded)
-        |> mapToSignal { filters, inAppSettings, excluded -> Signal<(Int, [(ChatListFilter, Int, Bool)]), NoError> in
+    let hidesCounters = IGramSettings.shared.signal |> map { $0.hideFolderUnreadCounters } |> distinctUntilChanged
+    let badges = combineLatest(engine.peers.updatedChatListFilters(), settings, excluded, hidesCounters)
+        |> mapToSignal { filters, inAppSettings, excluded, hidesCounters -> Signal<(Int, [(ChatListFilter, Int, Bool)]), NoError> in
             
-            if !inAppSettings.badgeEnabled {
+            if !inAppSettings.badgeEnabled || hidesCounters {
                 return .single((0, []))
             }
             

@@ -15,11 +15,17 @@ IGram 是 [telegram-macos](https://github.com/TelegramMessenger/telegram-macos) 
 | | 保留编辑记录，右键已编辑的消息 ▸ 编辑记录 | 开 |
 | 外观 | 消息时间显示秒 | 关 |
 | | 主播模式：截图、录屏、屏幕共享时隐藏窗口 | 关 |
+| | 简洁回复和引用：回复、引用和链接预览不显示表情图案 | 关 |
 | 清理 | 隐藏赞助消息（聊天和视频） | 开 |
 | | 隐藏故事栏 | 关 |
 | | 本地 Telegram Premium（只解锁本机界面） | 关 |
+| | 隐藏相似频道：频道里和资料页的相似频道推荐，也包括相似机器人 | 关 |
+| 文件夹 | 隐藏“所有聊天”：还有其他文件夹时才隐藏，改为打开第一个文件夹；拖动排序和 ⌘1–⌘9 跟着可见的文件夹走 | 关 |
+| | 隐藏文件夹未读数：顶部标签和左侧栏都不显示，文件夹右键菜单里的“标为已读”也一起隐藏 | 关 |
 
-资料页显示用户 ID 是上游自带功能：设置 ▸ 通用 ▸ Show Profile ID。
+资料页显示用户 ID 是上游自带功能：设置 ▸ 通用 ▸ Show Profile ID。原生版收到消息时不会因为你在别的设备在线而推迟通知，所以不需要 AyuGram 的“关闭通知延迟”。
+
+在设置里搜索能找到 IGram 的每个选项，点开后会定位到对应的开关。
 
 设置保存在本机（UserDefaults `igram.settings.v1`），编辑记录保存在账号目录的 `igram-edit-history/`。
 
@@ -28,7 +34,8 @@ IGram 是 [telegram-macos](https://github.com/TelegramMessenger/telegram-macos) 
 为了让上游合并尽量不冲突，新代码放在新文件里，上游文件只加一行左右的挂钩：
 
 - `packages/InAppSettings/Sources/InAppSettings/IGramSettings.swift`：设置存储
-- `packages/TelegramUtils/Sources/TelegramUtils/IGramRuntime.swift`：幽灵模式、主播模式、删除标记、编辑记录存储
+- `packages/TelegramUtils/Sources/TelegramUtils/IGramRuntime.swift`：幽灵模式、主播模式、删除标记、编辑记录存储，以及界面开关 `IGramInterface`（回复图案、相似频道、文件夹）
+- `packages/SettingsUI/Sources/SettingsUI/IGramSettingsSearch.swift`：设置搜索里的 IGram 选项
 - `packages/SettingsUI/Sources/SettingsUI/Loom/settings.igram.loom`、`igram.edithistory.loom` 和 `IGramSettingsLoomLibrary.swift`：设置页和编辑记录弹窗
 - `packages/LoomTelegram/Sources/LoomTelegram/IGramLibraries.swift`：两个 Loom 库的声明
 - `packages/ChatUI/Sources/ChatUI/IGramChatMenuItems.swift`：消息右键菜单里的“编辑记录”

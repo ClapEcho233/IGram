@@ -1495,8 +1495,8 @@ public class ChatListController<Context: AccountContextProtocol> : PeersListCont
             } else {
                 hasAgents = .single(false)
             }
-            filterDisposable.set(combineLatest(filterView, filterBadges, hasAgents).start(next: { [weak self] filters, badges, hasAgents in
-                let tabs = ChatListAgentsFolder.tabs(filters.list, hasAgents: hasAgents && !filters.sidebar)
+            filterDisposable.set(combineLatest(filterView, filterBadges, hasAgents, IGramInterface.hidesAllChatsFolder |> deliverOnMainQueue).start(next: { [weak self] filters, badges, hasAgents, hidesAllChats in
+                let tabs = IGramInterface.visibleFolders(ChatListAgentsFolder.tabs(filters.list, hasAgents: hasAgents && !filters.sidebar), hidesAllChats: hidesAllChats, isExtra: ChatListAgentsFolder.isAgents)
                 self?.updateFilter( { current in
                     var current = current
                     current = current.withUpdatedTabs(tabs)
@@ -1954,14 +1954,15 @@ public class ChatListController<Context: AccountContextProtocol> : PeersListCont
             let prefs = chatListFilterPreferences(engine: context.engine) |> deliverOnMainQueue |> take(1)
             
             _ = prefs.start(next: { [weak self] filters in
+                let list = IGramInterface.visibleFolders(filters.list, hidesAllChats: IGramSettings.shared.current.hideAllChatsFolder, isExtra: ChatListAgentsFolder.isAgents)
                 if filters.isEmpty {
                     self?._openChat(index)
-                } else if filters.list.count > index {
-                    if self?.filterValue.filter != filters.list[index] {
-                        Analytics.shared.send(AnalyticsEvents.chatListFolderSelect(folderKind: filters.list[index] == .allChats ? .allChats : .custom, via: .shortcut))
+                } else if list.count > index {
+                    if self?.filterValue.filter != list[index] {
+                        Analytics.shared.send(AnalyticsEvents.chatListFolderSelect(folderKind: list[index] == .allChats ? .allChats : .custom, via: .shortcut))
                     }
                     self?.updateFilter {
-                        $0.withUpdatedFilter(filters.list[index])
+                        $0.withUpdatedFilter(list[index])
                     }
                     self?.scrollup(force: true)
                 } else {

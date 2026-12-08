@@ -39,6 +39,36 @@ public enum IGramRuntime {
     }
 }
 
+public enum IGramInterface {
+    public static var showsReplyPatterns: Bool {
+        return !IGramSettings.shared.current.simpleQuotesAndReplies
+    }
+
+    public static var showsSimilarChannels: Bool {
+        return !IGramSettings.shared.current.hideSimilarChannels
+    }
+
+    public static var hidesAllChatsFolder: Signal<Bool, NoError> {
+        return IGramSettings.shared.signal |> map { $0.hideAllChatsFolder } |> distinctUntilChanged
+    }
+
+    public static func visibleFolders(_ tabs: [ChatListFilter], hidesAllChats: Bool, isExtra: (ChatListFilter) -> Bool) -> [ChatListFilter] {
+        guard hidesAllChats, tabs.contains(where: { $0 != .allChats && !isExtra($0) }) else {
+            return tabs
+        }
+        return tabs.filter { $0 != .allChats }
+    }
+
+    public static func storedFolderMove(from: Int, to: Int, in stored: [ChatListFilter]) -> (from: Int, to: Int) {
+        let visible = visibleFolders(stored, hidesAllChats: IGramSettings.shared.current.hideAllChatsFolder, isExtra: { _ in false })
+        guard visible.count != stored.count, visible.indices.contains(from), visible.indices.contains(to),
+              let storedFrom = stored.firstIndex(of: visible[from]), let storedTo = stored.firstIndex(of: visible[to]) else {
+            return (from, to)
+        }
+        return (storedFrom, storedTo)
+    }
+}
+
 public enum IGramMessageMarks {
     public static func isRemotelyDeleted(_ message: Message) -> Bool {
         return message.localTags.contains(.IGramRemotelyDeleted)

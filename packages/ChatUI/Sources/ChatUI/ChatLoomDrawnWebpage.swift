@@ -10,6 +10,7 @@ import TelegramMediaUtils
 import TelegramTheme
 import TGUIKit
 import InlineStickers
+import TelegramUtils
 
 enum ChatLoomDrawnWebpage {
     static let imagePrefix = "chatwebpage:"
@@ -471,7 +472,7 @@ extension ChatLoomDrawnWebpage {
             }
         }
 
-        if drawsPattern, let pattern = layout.presentation.pattern, layout.content.type != "edited" {
+        if drawsPattern, IGramInterface.showsReplyPatterns, let pattern = layout.presentation.pattern, layout.content.type != "edited" {
             var start = CGPoint(x: layout.size.width, y: 0)
             if let article = layout as? WPArticleLayout, let arguments = article.imageArguments, !article.isFullImageSize {
                 start.x -= arguments.boundingSize.width + 5

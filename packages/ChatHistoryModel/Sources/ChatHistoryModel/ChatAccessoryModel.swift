@@ -900,8 +900,8 @@ public struct ChatAccessoryPresentation {
         self.enabledText = enabledText
         self.disabledText = disabledText
         self.quoteIcon = quoteIcon
-        self.pattern = pattern
-        self.giftEmojiFileId = giftEmojiFileId
+        self.pattern = IGramInterface.showsReplyPatterns ? pattern : nil
+        self.giftEmojiFileId = IGramInterface.showsReplyPatterns ? giftEmojiFileId : nil
         self.app = app
     }
     public func withUpdatedBackground(_ backgroundColor: NSColor) -> ChatAccessoryPresentation {

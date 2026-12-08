@@ -15,9 +15,13 @@ public struct IGramSettingsState: Codable, Equatable {
     public var deletedMark: String = IGramSettingsState.defaultDeletedMark
     public var streamerMode: Bool = false
     public var showMessageSeconds: Bool = false
+    public var simpleQuotesAndReplies: Bool = false
     public var disableAds: Bool = true
     public var disableStories: Bool = false
     public var localPremium: Bool = false
+    public var hideSimilarChannels: Bool = false
+    public var hideAllChatsFolder: Bool = false
+    public var hideFolderUnreadCounters: Bool = false
 
     public static let defaultDeletedMark = "🧹"
 
@@ -42,9 +46,13 @@ public struct IGramSettingsState: Codable, Equatable {
         self.deletedMark = value(.deletedMark, fallback.deletedMark)
         self.streamerMode = value(.streamerMode, fallback.streamerMode)
         self.showMessageSeconds = value(.showMessageSeconds, fallback.showMessageSeconds)
+        self.simpleQuotesAndReplies = value(.simpleQuotesAndReplies, fallback.simpleQuotesAndReplies)
         self.disableAds = value(.disableAds, fallback.disableAds)
         self.disableStories = value(.disableStories, fallback.disableStories)
         self.localPremium = value(.localPremium, fallback.localPremium)
+        self.hideSimilarChannels = value(.hideSimilarChannels, fallback.hideSimilarChannels)
+        self.hideAllChatsFolder = value(.hideAllChatsFolder, fallback.hideAllChatsFolder)
+        self.hideFolderUnreadCounters = value(.hideFolderUnreadCounters, fallback.hideFolderUnreadCounters)
     }
 
     public var isGhostModeActive: Bool {

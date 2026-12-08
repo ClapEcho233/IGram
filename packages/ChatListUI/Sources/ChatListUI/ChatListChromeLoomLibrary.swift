@@ -485,7 +485,8 @@ enum ChatListChromeLoomLibrary {
             guard args.count == 2, let from = args[0].asInt, let to = args[1].asInt, from != to, let context = view?.item?.context else { return }
             _ = context.engine.peers.updateChatListFiltersInteractively({ state in
                 var state = state
-                state.move(at: from, to: to)
+                let move = IGramInterface.storedFolderMove(from: from, to: to, in: state)
+                state.move(at: move.from, to: move.to)
                 return state
             }).start()
         }
