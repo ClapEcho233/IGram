@@ -36,6 +36,21 @@ concurrency:
   group: igram-build-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  FRAMEWORK_CACHE_PATHS: |
+    core-xprojects/*/build
+    packages/WalletEngine/wallet_engineFFI.xcframework
+    packages/WalletEngine/Sources/WalletEngineFFI/WalletEngineFFI.swift
+    submodules/Mozjpeg/SharedHeaders
+    submodules/libwebp/SharedHeaders
+    submodules/tgcalls/SharedHeaders
+    submodules/telegram-ios/submodules/MTProtoRustEngine/MTProtoEngineFFI.xcframework
+    third-party/widget-sandbox/packages/nova-engine/NovaEngineFFI.xcframework
+    third-party/widget-sandbox/packages/nova-engine/manifest.sha256
+    third-party/widget-sandbox/packages/nova-engine/BUILD_INFO
+    third-party/twidget/litehtml/html5/LiteHTMLParser.xcframework
+    third-party/twidget/litehtml/html5/LiteHTMLParser.sha256
+
 jobs:
   gate:
     runs-on: ubuntu-latest
@@ -96,8 +111,80 @@ jobs:
       - name: Run LoomTelegram flow tests
         run: swift test --package-path packages/LoomTelegram --filter "IGramSettingsFlowTests|SettingsRootFlowTests"
 
-  build:
+  frameworks:
     needs: gate
+    if: needs.gate.outputs.should_run == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 240
+    env:
+      TELEGRAM_IOS_REF: ${{ inputs.telegram_ios_ref || vars.TELEGRAM_IOS_REF || '4334a025cfdfcbf10ed5d98d5f07914797e7c19f' }}
+      LOOM_REF: ${{ inputs.loom_ref || vars.LOOM_REF || '' }}
+    outputs:
+      key: ${{ steps.fw-cache.outputs.key }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'master' || '' }}
+          submodules: false
+
+      - name: Select Xcode
+        run: bash scripts/ci/select-xcode.sh --with-metal
+
+      - name: Check out submodules
+        run: bash scripts/ci/checkout-submodules.sh
+
+      - name: Install build dependencies
+        run: bash scripts/ci/install-deps.sh
+
+      - name: Apply compatibility patches
+        run: bash scripts/ci/apply-patches.sh
+
+      - name: Compute native frameworks cache key
+        id: fw-cache
+        run: bash scripts/ci/framework-cache-key.sh
+
+      - name: Look up native frameworks cache
+        id: lookup
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.FRAMEWORK_CACHE_PATHS }}
+          key: ${{ steps.fw-cache.outputs.key }}
+          lookup-only: true
+
+      - name: Free disk space
+        if: steps.lookup.outputs.cache-hit != 'true'
+        run: bash scripts/ci/free-disk.sh
+
+      - name: Restore closest native frameworks cache
+        if: steps.lookup.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.FRAMEWORK_CACHE_PATHS }}
+          key: ${{ steps.fw-cache.outputs.key }}
+          restore-keys: |
+            ${{ steps.fw-cache.outputs.restore_key }}
+
+      - name: Build native frameworks
+        if: steps.lookup.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          export CMAKE_POLICY_VERSION_MINIMUM=3.5
+          sh scripts/configure_frameworks.sh
+
+      - name: Save native frameworks cache
+        if: steps.lookup.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.FRAMEWORK_CACHE_PATHS }}
+          key: ${{ steps.fw-cache.outputs.key }}
+
+      - name: Report runner health
+        if: always()
+        run: bash scripts/ci/runner-health.sh
+
+  build:
+    needs: [gate, frameworks]
     if: needs.gate.outputs.should_run == 'true'
     runs-on: xcode-27
     timeout-minutes: 360
@@ -148,29 +235,12 @@ jobs:
           ARTIFACT_PASSWORD: ${{ secrets.ARTIFACT_PASSWORD }}
         run: bash scripts/ci/apply-patches.sh
 
-      - name: Compute native frameworks cache key
-        id: fw-cache
-        run: bash scripts/ci/framework-cache-key.sh
-
-      - name: Cache native frameworks
-        uses: actions/cache@v4
+      - name: Restore native frameworks
+        uses: actions/cache/restore@v4
         with:
-          path: |
-            core-xprojects/*/build
-            packages/WalletEngine/wallet_engineFFI.xcframework
-            packages/WalletEngine/Sources/WalletEngineFFI/WalletEngineFFI.swift
-            submodules/Mozjpeg/SharedHeaders
-            submodules/libwebp/SharedHeaders
-            submodules/tgcalls/SharedHeaders
-            submodules/telegram-ios/submodules/MTProtoRustEngine/MTProtoEngineFFI.xcframework
-            third-party/widget-sandbox/packages/nova-engine/NovaEngineFFI.xcframework
-            third-party/widget-sandbox/packages/nova-engine/manifest.sha256
-            third-party/widget-sandbox/packages/nova-engine/BUILD_INFO
-            third-party/twidget/litehtml/html5/LiteHTMLParser.xcframework
-            third-party/twidget/litehtml/html5/LiteHTMLParser.sha256
-          key: ${{ steps.fw-cache.outputs.key }}
-          restore-keys: |
-            ${{ steps.fw-cache.outputs.restore_key }}
+          path: ${{ env.FRAMEWORK_CACHE_PATHS }}
+          key: ${{ needs.frameworks.outputs.key }}
+          fail-on-cache-miss: true
 
       - name: Build native frameworks
         run: |
@@ -188,6 +258,10 @@ jobs:
 
       - name: Build Telegram.app
         run: bash scripts/ci/build-app.sh
+
+      - name: Report runner health
+        if: failure() || cancelled()
+        run: bash scripts/ci/runner-health.sh
 
       - name: Package artifact
         id: package

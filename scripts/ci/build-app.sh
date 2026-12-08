@@ -33,6 +33,11 @@ else
     args+=(CODE_SIGNING_ALLOWED=NO)
 fi
 
+bash "$root/scripts/ci/runner-health.sh"
+bash "$root/scripts/ci/runner-health.sh" watch 300 &
+health_pid=$!
+trap 'kill "$health_pid" 2>/dev/null || true' EXIT
+
 xcodebuild "${args[@]}" build
 
 app_path="$root/build/DD/Build/Products/$configuration/Telegram.app"
