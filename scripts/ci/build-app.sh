@@ -9,10 +9,13 @@ args=(
     -workspace "$root/Telegram-Mac.xcworkspace"
     -scheme Telegram
     -configuration "$configuration"
+    -destination "platform=macOS,arch=arm64"
     -derivedDataPath "$root/build/DD"
     -skipPackagePluginValidation
     -skipMacroValidation
     -disableAutomaticPackageResolution
+    ARCHS=arm64
+    ONLY_ACTIVE_ARCH=YES
 )
 
 if [ "${XCODE_MAJOR:-0}" -ge 27 ]; then

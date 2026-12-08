@@ -82,16 +82,16 @@ jobs:
       - name: Select Xcode
         run: bash scripts/ci/select-xcode.sh
 
-      - name: Check out Loom
-        env:
-          LOOM_REF: ${{ inputs.loom_ref || vars.LOOM_REF || '' }}
-        run: bash scripts/ci/checkout-submodules.sh --loom-only
-
       - name: Verify localization generation
         run: |
           set -euo pipefail
           python3 -B tools/l10n gen
-          git diff --exit-code
+          git diff --ignore-submodules --exit-code
+
+      - name: Check out Loom
+        env:
+          LOOM_REF: ${{ inputs.loom_ref || vars.LOOM_REF || '' }}
+        run: bash scripts/ci/checkout-submodules.sh --loom-only
 
       - name: Run LoomTelegram flow tests
         run: swift test --package-path packages/LoomTelegram --filter "IGramSettingsFlowTests|SettingsRootFlowTests"

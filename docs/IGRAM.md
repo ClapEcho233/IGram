@@ -57,7 +57,7 @@ scripts/igram-core-patch.sh check
 
 ## 云端构建
 
-`.github/workflows/build.yml` 在 GitHub 托管的 macOS runner（`xcode-27`，Apple Silicon，公开仓库免费）上构建 `Telegram.app`，并运行本地化生成校验与 `LoomTelegram` 流程测试。所有兼容补丁、Xcode 27 调整、签名团队替换和凭据注入都只在 CI 运行时临时应用，不写入仓库源码。
+`.github/workflows/build.yml` 在 GitHub 托管的 macOS runner（`xcode-27`，Apple Silicon，公开仓库免费）上构建仅限 Apple Silicon（`arm64`）的 `Telegram.app`，并运行本地化生成校验与 `LoomTelegram` 流程测试。所有兼容补丁、Xcode 27 调整、签名团队替换和凭据注入都只在 CI 运行时临时应用，不写入仓库源码。
 
 ### 触发方式
 
