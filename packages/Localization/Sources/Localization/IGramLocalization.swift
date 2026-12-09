@@ -116,10 +116,7 @@ private let igramSimplifiedChinese: [String: String] = [
     "IGram.MenuItems.Title": "消息菜单",
     "IGram.MenuItems.Header": "显示的项目",
     "IGram.MenuItems.Footer": "关闭的项目不会出现在消息右键菜单中，对应的快捷键仍然可用。",
-    "IGram.Update.Available": "IGram 有新版本：
-%@
-
-更新会下载新版本、在本机签名，然后自动重启 IGram。",
+    "IGram.Update.Available": "IGram 有新版本：\n%@\n\n更新会下载新版本、在本机签名，然后自动重启 IGram。",
     "IGram.Update.Install": "更新",
     "IGram.Update.Later": "稍后",
     "IGram.Update.Downloading": "正在下载更新，准备好后 IGram 会自动重启。",
