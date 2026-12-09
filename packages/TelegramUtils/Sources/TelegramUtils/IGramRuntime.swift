@@ -10,6 +10,7 @@ import TGUIKit
 public enum IGramRuntime {
     private static var isInstalled = false
     private static let settingsDisposable = MetaDisposable()
+    public static var checkForUpdates: ((Window, Bool) -> Void)?
 
     public static func install() {
         assert(Thread.isMainThread)

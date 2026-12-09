@@ -17,8 +17,33 @@ out_dir="$root/build/artifacts"
 rm -rf "$out_dir"
 mkdir -p "$out_dir"
 
+stage_dir="$root/build/igram-package"
+rm -rf "$stage_dir"
+mkdir -p "$stage_dir"
+packaged_app="$stage_dir/IGram.app"
+ditto "$app_path" "$packaged_app"
+
+info_plist="$packaged_app/Contents/Info.plist"
+plutil -replace CFBundleName -string IGram "$info_plist"
+plutil -replace CFBundleDisplayName -string IGram "$info_plist"
+plutil -replace IGramCommit -string "$(git rev-parse HEAD)" "$info_plist"
+plutil -replace IGramRepository -string "${GITHUB_REPOSITORY:-ClapEcho233/IGram}" "$info_plist"
+
+updater_dir="$packaged_app/Contents/Resources/IGramUpdater"
+mkdir -p "$updater_dir/entitlements"
+cp scripts/igram-updater/update.sh "$updater_dir/update.sh"
+cp scripts/ci/sign-local.sh "$updater_dir/sign-local.sh"
+cp Telegram-Mac/Telegram-Mac.entitlements TelegramShare/TelegramShare.entitlements "$updater_dir/entitlements/"
+for entitlements in Telegram-Mac/*/*.entitlements; do
+    name="$(basename "$entitlements" .entitlements)"
+    if [ "$(dirname "$entitlements")" = "Telegram-Mac/$name" ]; then
+        cp "$entitlements" "$updater_dir/entitlements/"
+    fi
+done
+
 zip_path="$out_dir/${base_name}.zip"
-ditto -c -k --keepParent "$app_path" "$zip_path"
+ditto -c -k --keepParent "$packaged_app" "$zip_path"
+rm -rf "$stage_dir"
 
 if [ -n "${ARTIFACT_PASSWORD:-}" ]; then
     archive_path="$out_dir/${base_name}.7z"

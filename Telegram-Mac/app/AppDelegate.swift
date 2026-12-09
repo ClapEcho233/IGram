@@ -1600,6 +1600,7 @@ class AppDelegate: NSResponder, NSApplicationDelegate, NSUserNotificationCenterD
                                 self.executeUrlAfterLogin = nil
                                 execute(inapp: inApp(for: executeUrlAfterLogin.nsstring, context: context.context))
                             }
+                            IGramRuntime.checkForUpdates?(self.window, false)
                             #if !APP_STORE
                             networkDisposable.set((context.context.account.postbox.preferencesView(keys: [PreferencesKeys.networkSettings]) |> delay(5.0, queue: Queue.mainQueue()) |> deliverOnMainQueue).start(next: { settings in
                                 let settings = settings.values[PreferencesKeys.networkSettings]?.get(NetworkSettings.self)
@@ -1783,6 +1784,10 @@ class AppDelegate: NSResponder, NSApplicationDelegate, NSUserNotificationCenterD
 
 
     @IBAction func checkForUpdates(_ sender: Any) {
+        if let check = IGramRuntime.checkForUpdates {
+            check(window, true)
+            return
+        }
         #if !APP_STORE
             if let controller = AppUpdateViewController(modal: true) as? ModalViewController {
                 showModal(with: controller, for: window)

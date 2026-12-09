@@ -483,6 +483,14 @@ enum L {
         static var settingsTranslation: String { Localization.translate(key: "IGram.Settings.Translation", hash: 0x08ed055cdd74e9c3) }
         static var settingsTranslationGoogle: String { Localization.translate(key: "IGram.Settings.Translation.Google", hash: 0xac08ef9e066ef242) }
         static var settingsTranslationTelegram: String { Localization.translate(key: "IGram.Settings.Translation.Telegram", hash: 0x5016aad089f36961) }
+        static func updateAvailable(_ p1: String) -> String { Localization.translate(key: "IGram.Update.Available", hash: 0x8b599926b1a301e8, [p1]) }
+        static var updateCheckFailed: String { Localization.translate(key: "IGram.Update.CheckFailed", hash: 0x76f8e79237125743) }
+        static var updateDownloading: String { Localization.translate(key: "IGram.Update.Downloading", hash: 0xf767d3bb98d7d5a7) }
+        static var updateFailed: String { Localization.translate(key: "IGram.Update.Failed", hash: 0xd7adf3751b70959a) }
+        static var updateInstall: String { Localization.translate(key: "IGram.Update.Install", hash: 0xfe8c59258355abce) }
+        static var updateLater: String { Localization.translate(key: "IGram.Update.Later", hash: 0x786b434b6ae4c2a4) }
+        static var updateUnavailable: String { Localization.translate(key: "IGram.Update.Unavailable", hash: 0x15e14a1a17dcc37a) }
+        static var updateUpToDate: String { Localization.translate(key: "IGram.Update.UpToDate", hash: 0x43d17ee1b2539b4f) }
     }
 
     enum installedStickers {

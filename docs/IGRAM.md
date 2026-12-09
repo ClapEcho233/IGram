@@ -117,7 +117,7 @@ scripts/igram-core-patch.sh check
 - **本地签名（推荐，不上传证书到云端）**：仅配置 Variable `APPLE_TEAM_ID`（如 `DR3D7VMQ32`），CI 以 `CODE_SIGNING_ALLOWED=NO` 出包但已将团队 ID 编入二进制。下载解压后在本机执行：
 
 ```bash
-bash scripts/ci/sign-local.sh /path/to/Telegram.app
+bash scripts/ci/sign-local.sh /path/to/IGram.app
 ```
 
   脚本会自动使用本机钥匙串中的 `Apple Development` 证书由内而外重签全部动态库、XPC 服务、分享扩展和主程序，去除隔离属性，并直接沿用本机现有的 `~/Library/Group Containers/<TEAM_ID>.ru.keepcoder.Telegram` 登录会话。
@@ -126,25 +126,24 @@ bash scripts/ci/sign-local.sh /path/to/Telegram.app
 ### 下载与运行产物
 
 - 在对应 Actions 运行页面的 **Artifacts** 下载 `IGram-<短sha>-<配置>`（保留 14 天）。
-- 若启用了 `ARTIFACT_PASSWORD`，下载后得到 `.7z` 加密包，先执行 `7z x IGram-*.7z` 解密得到 `.zip`，再解压出 `Telegram.app`。
-- 本地签名直接运行 `bash scripts/ci/sign-local.sh Telegram.app`（脚本会自动移除 `com.apple.quarantine`）；若使用云端开发证书签名，产物未经 Apple 公证，首次运行前需去除隔离属性或在 Finder 中右键 ▸ 打开：
+- 若启用了 `ARTIFACT_PASSWORD`，下载后得到 `.7z` 加密包，先执行 `7z x IGram-*.7z` 解密得到 `.zip`，再解压出 `IGram.app`（较早的构建里叫 `Telegram.app`）。
+- 本地签名直接运行 `bash scripts/ci/sign-local.sh IGram.app`（脚本会自动移除 `com.apple.quarantine`）；若使用云端开发证书签名，产物未经 Apple 公证，首次运行前需去除隔离属性或在 Finder 中右键 ▸ 打开：
 
 ```bash
-xattr -dr com.apple.quarantine Telegram.app
+xattr -dr com.apple.quarantine IGram.app
 ```
 
 ### 自动更新
 
-`scripts/igram-updater/` 是本机的更新代理：上游同步合并成功并构建完成后（或者你自己推送后构建成功），它会自动下载、解密、签名并替换 `/Applications/Telegram.app`。
+IGram 自己检查更新，不在电脑上常驻任何任务：
 
-- 安装一次（在终端运行，会要求输入 `ARTIFACT_PASSWORD`，存进登录钥匙串）：`bash scripts/igram-updater/install.sh`
-- 它注册一个 LaunchAgent（`app.igram.updater`），登录后每 15 分钟检查一次 `master` 最新的成功构建，日志在 `~/Library/Logs/IGramUpdater.log`。
-- IGram 没在运行时直接替换；正在运行时弹窗询问“立即重启”或“稍后”，选“稍后”（或 10 分钟内不选）就在你退出 IGram 后的下一次检查时安装。
-- 安装前会在 `Info.plist` 写入 `IGramCommit`（构建对应的提交），再用 `scripts/ci/sign-local.sh` 签名；上一版保存在 `~/Library/Application Support/IGramUpdater/previous/`，需要回退时把它移回 `/Applications`。
-- 手动操作：`bash scripts/igram-updater/update.sh --check` 查看已安装和最新的提交，`--force` 重新安装最新构建。
-- 修改密码：`bash scripts/igram-updater/install.sh --reset-password`；卸载：`bash scripts/igram-updater/uninstall.sh`（加 `--forget-password` 同时删除钥匙串里的密码）。
-- 代理直接运行仓库里的脚本，所以仓库要留在原位置；`gh` 需要保持登录。
-- 只改 `docs/`、`scripts/igram-updater/` 或 `scripts/ci/sign-local.sh` 的推送不会触发应用构建。
+- 每次打开 IGram、账号加载完 5 秒后，向 GitHub 查询 `master` 最新一次成功的 Build IGram 运行。如果它的提交和 `Info.plist` 里的 `IGramCommit` 不同，弹窗询问“更新 / 稍后”。菜单 Telegram ▸ Check for Updates… 也走这个检查（手动检查时会提示“已是最新版本”）。
+- 选“更新”后，IGram 运行应用里自带的 `Contents/Resources/IGramUpdater/update.sh prepare`：用 `gh` 下载产物，用钥匙串里的密码解密，再用本机的 Apple Development 证书和随包附带的 entitlements 签名，放到 `~/Library/Caches/IGramUpdater/staged/`。
+- 准备好后 IGram 退出，`update.sh install` 等它退出，把新版换到同一个文件夹里的 `IGram.app`（第一次会把 `Telegram.app` 换成 `IGram.app`），旧版留在 `~/Library/Caches/IGramUpdater/previous/`，然后重新打开 IGram。失败时弹窗提示，日志在 `~/Library/Logs/IGramUpdater.log`。
+- 需要本机已安装并登录 `gh`、安装 `7z`、钥匙串里有 Apple Development 证书。产物密码只需存一次：`bash scripts/igram-updater/set-password.sh`（存为钥匙串项目 `IGramUpdater` / `artifact-password`）。
+- CI 打包时把应用改名为 `IGram.app`，`CFBundleName` 和 `CFBundleDisplayName` 设为 IGram，写入 `IGramCommit` 和 `IGramRepository`，并带上更新脚本。Bundle ID 仍是 `ru.keepcoder.Telegram`，所以登录数据、设置和钥匙串都沿用原来的。
+- CI 用 `GITHUB` 编译条件构建，关闭官方 Telegram 的更新器，避免它把 IGram 换成官方版本。
+- 也可以在终端手动更新：`bash scripts/igram-updater/update.sh --check` 查看已安装和最新的提交，不带参数运行则下载并安装最新构建（IGram 正在运行时会询问是否立即重启）。
 
 ### 上游同步与子模块兼容维护
 

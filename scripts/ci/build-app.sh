@@ -16,6 +16,7 @@ args=(
     -disableAutomaticPackageResolution
     ARCHS=arm64
     ONLY_ACTIVE_ARCH=YES
+    'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) GITHUB'
 )
 
 if [ "${XCODE_MAJOR:-0}" -ge 27 ]; then

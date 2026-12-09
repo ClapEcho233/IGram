@@ -33,8 +33,25 @@ fi
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
 
-sed "s/6N38VWS5BX/${team_id}/g" "$root/Telegram-Mac/Telegram-Mac.entitlements" > "$tmp_dir/app.entitlements"
-sed "s/6N38VWS5BX/${team_id}/g" "$root/TelegramShare/TelegramShare.entitlements" > "$tmp_dir/share.entitlements"
+entitlements_dir="${IGRAM_ENTITLEMENTS_DIR:-}"
+if [ -n "$entitlements_dir" ]; then
+    app_entitlements="$entitlements_dir/Telegram-Mac.entitlements"
+    share_entitlements="$entitlements_dir/TelegramShare.entitlements"
+else
+    app_entitlements="$root/Telegram-Mac/Telegram-Mac.entitlements"
+    share_entitlements="$root/TelegramShare/TelegramShare.entitlements"
+fi
+
+xpc_entitlements() {
+    if [ -n "$entitlements_dir" ]; then
+        echo "$entitlements_dir/$1.entitlements"
+    else
+        echo "$root/Telegram-Mac/$1/$1.entitlements"
+    fi
+}
+
+sed "s/6N38VWS5BX/${team_id}/g" "$app_entitlements" > "$tmp_dir/app.entitlements"
+sed "s/6N38VWS5BX/${team_id}/g" "$share_entitlements" > "$tmp_dir/share.entitlements"
 
 xattr -dr com.apple.quarantine "$app_path" 2>/dev/null || true
 
@@ -63,7 +80,7 @@ sign_xpc_services() {
     for xpc in "$bundle/Contents/XPCServices"/*.xpc; do
         [ -d "$xpc" ] || continue
         name="$(basename "$xpc" .xpc)"
-        ent="$root/Telegram-Mac/$name/$name.entitlements"
+        ent="$(xpc_entitlements "$name")"
         if [ -f "$ent" ]; then
             sign_item --entitlements "$ent" "$xpc"
         else

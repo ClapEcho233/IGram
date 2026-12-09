@@ -116,6 +116,17 @@ private let igramSimplifiedChinese: [String: String] = [
     "IGram.MenuItems.Title": "消息菜单",
     "IGram.MenuItems.Header": "显示的项目",
     "IGram.MenuItems.Footer": "关闭的项目不会出现在消息右键菜单中，对应的快捷键仍然可用。",
+    "IGram.Update.Available": "IGram 有新版本：
+%@
+
+更新会下载新版本、在本机签名，然后自动重启 IGram。",
+    "IGram.Update.Install": "更新",
+    "IGram.Update.Later": "稍后",
+    "IGram.Update.Downloading": "正在下载更新，准备好后 IGram 会自动重启。",
+    "IGram.Update.UpToDate": "IGram 已是最新版本。",
+    "IGram.Update.CheckFailed": "无法检查更新，请稍后再试。",
+    "IGram.Update.Unavailable": "这个 IGram 不是云端构建的版本，无法自动更新。",
+    "IGram.Update.Failed": "更新安装失败，详情见 ~/Library/Logs/IGramUpdater.log。",
 ]
 
 private func igramIsChinese(_ language: Language?) -> Bool {

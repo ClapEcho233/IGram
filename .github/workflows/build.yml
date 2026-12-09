@@ -24,8 +24,6 @@ on:
       - 'ci/**'
     paths-ignore:
       - 'docs/**'
-      - 'scripts/igram-updater/**'
-      - 'scripts/ci/sign-local.sh'
   workflow_run:
     workflows:
       - Sync upstream
