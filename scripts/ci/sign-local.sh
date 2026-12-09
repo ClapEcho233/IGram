@@ -57,8 +57,10 @@ if [ -d "$app_path/Contents/Frameworks" ]; then
     done < <(find "$app_path/Contents/Frameworks" -maxdepth 1 -name '*.framework' | LC_ALL=C sort)
 fi
 
-if [ -d "$app_path/Contents/XPCServices" ]; then
-    for xpc in "$app_path/Contents/XPCServices"/*.xpc; do
+sign_xpc_services() {
+    local bundle="$1"
+    [ -d "$bundle/Contents/XPCServices" ] || return 0
+    for xpc in "$bundle/Contents/XPCServices"/*.xpc; do
         [ -d "$xpc" ] || continue
         name="$(basename "$xpc" .xpc)"
         ent="$root/Telegram-Mac/$name/$name.entitlements"
@@ -68,11 +70,14 @@ if [ -d "$app_path/Contents/XPCServices" ]; then
             sign_item "$xpc"
         fi
     done
-fi
+}
+
+sign_xpc_services "$app_path"
 
 if [ -d "$app_path/Contents/PlugIns" ]; then
     for appex in "$app_path/Contents/PlugIns"/*.appex; do
         [ -d "$appex" ] || continue
+        sign_xpc_services "$appex"
         sign_item --entitlements "$tmp_dir/share.entitlements" "$appex"
     done
 fi

@@ -133,6 +133,19 @@ bash scripts/ci/sign-local.sh /path/to/Telegram.app
 xattr -dr com.apple.quarantine Telegram.app
 ```
 
+### 自动更新
+
+`scripts/igram-updater/` 是本机的更新代理：上游同步合并成功并构建完成后（或者你自己推送后构建成功），它会自动下载、解密、签名并替换 `/Applications/Telegram.app`。
+
+- 安装一次（在终端运行，会要求输入 `ARTIFACT_PASSWORD`，存进登录钥匙串）：`bash scripts/igram-updater/install.sh`
+- 它注册一个 LaunchAgent（`app.igram.updater`），登录后每 15 分钟检查一次 `master` 最新的成功构建，日志在 `~/Library/Logs/IGramUpdater.log`。
+- IGram 没在运行时直接替换；正在运行时弹窗询问“立即重启”或“稍后”，选“稍后”（或 10 分钟内不选）就在你退出 IGram 后的下一次检查时安装。
+- 安装前会在 `Info.plist` 写入 `IGramCommit`（构建对应的提交），再用 `scripts/ci/sign-local.sh` 签名；上一版保存在 `~/Library/Application Support/IGramUpdater/previous/`，需要回退时把它移回 `/Applications`。
+- 手动操作：`bash scripts/igram-updater/update.sh --check` 查看已安装和最新的提交，`--force` 重新安装最新构建。
+- 修改密码：`bash scripts/igram-updater/install.sh --reset-password`；卸载：`bash scripts/igram-updater/uninstall.sh`（加 `--forget-password` 同时删除钥匙串里的密码）。
+- 代理直接运行仓库里的脚本，所以仓库要留在原位置；`gh` 需要保持登录。
+- 只改 `docs/`、`scripts/igram-updater/` 或 `scripts/ci/sign-local.sh` 的推送不会触发应用构建。
+
 ### 上游同步与子模块兼容维护
 
 - 上游同步可能会把 `submodules/telegram-ios` 的 gitlink 移动到新的私有 GitLab 提交。CI 会忽略该私有 gitlink，始终从公开的 `TelegramMessenger/Telegram-iOS` 克隆并检出 `TELEGRAM_IOS_REF`（默认 `4334a025cfdfcbf10ed5d98d5f07914797e7c19f`），仅初始化原生库所需的 4 个嵌套子模块（`td`、`dav1d`、`mtproto-engine`、`wallet-engine`），并依次应用 `patches/telegram-ios/public-compat.patch` 与 `patches/telegram-ios/igram-core-hooks.patch`。
