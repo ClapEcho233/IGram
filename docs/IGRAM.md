@@ -25,6 +25,7 @@ IGram 是 [telegram-macos](https://github.com/TelegramMessenger/telegram-macos) 
 | | 服务消息显示时间 | 关 |
 | | 宽消息：气泡最大宽度放大到 1.6 倍 | 关 |
 | | 头像圆角：圆形、圆角或方形（重启后对已缓存的头像生效） | 圆形 |
+| | App 图标固定为 MonoBlack，去掉了上游的图标选择（设置 ▸ 外观、空聊天页卡片），也不再从 @macos_app_icons 频道下载图标 | — |
 | | 等宽字体：代码块和行内代码使用的字体名，留空用默认 | 默认 |
 | | 主播模式：截图、录屏、屏幕共享时隐藏窗口 | 关 |
 | | 简洁回复和引用：回复、引用和链接预览不显示表情图案 | 关 |
@@ -48,6 +49,7 @@ IGram 是 [telegram-macos](https://github.com/TelegramMessenger/telegram-macos) 
 为了让上游合并尽量不冲突，新代码放在新文件里，上游文件只加一行左右的挂钩：
 
 - `packages/InAppSettings/Sources/InAppSettings/IGramSettings.swift`：设置存储
+- `Telegram-Mac/Assets.xcassets/IGramAppIcon.appiconset` 和 `packages/TelegramUtils/Sources/TelegramUtils/IGramAppIcon.swift`：固定的 App 图标（`common.xcconfig` 里 `TELEGRAM_APP_ICON = IGramAppIcon`），以及关掉图标选择的开关
 - `packages/TelegramUtils/Sources/TelegramUtils/IGramRuntime.swift`：幽灵模式、主播模式、删除标记、编辑记录存储，以及界面开关 `IGramInterface`（回复图案、相似频道、文件夹）
 - `packages/SettingsUI/Sources/SettingsUI/IGramSettingsSearch.swift`：设置搜索里的 IGram 选项
 - `packages/SettingsUI/Sources/SettingsUI/Loom/settings.igram.loom`、`igram.edithistory.loom` 和 `IGramSettingsLoomLibrary.swift`：设置页和编辑记录弹窗

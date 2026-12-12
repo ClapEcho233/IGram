@@ -5,6 +5,7 @@ import LoomUI
 import SwiftSignalKit
 import TelegramContext
 import TGUIKit
+import TelegramUtils
 
 struct WidgetCarouselLoomLibrary {
     let state: [String: Value]
@@ -12,6 +13,7 @@ struct WidgetCarouselLoomLibrary {
     let media: LoomNativeControlFactory
 
     static var includesAppIcon: Bool {
+        if IGramAppIcon.isFixed { return false }
         #if BETA || STABLE
         return true
         #else

@@ -986,7 +986,7 @@ final class AccountContext {
             self?.contentConfig = settings
         }))
 
-        actionsDisposable.add(requestApplicationIcons(engine: engine).start())
+        if !IGramAppIcon.isFixed { actionsDisposable.add(requestApplicationIcons(engine: engine).start()) }
         loomUpdatesAccountReady()
         actionsDisposable.add(HTMLWidgetStorage.shared.pruneDeletedMessages(postbox: account.postbox, basePath: account.basePath))
     }

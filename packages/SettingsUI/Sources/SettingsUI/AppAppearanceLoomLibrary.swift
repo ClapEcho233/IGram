@@ -315,7 +315,7 @@ public enum AppAppearanceLoomLibrary {
 
             var dock: [Value] = []
             #if BETA || STABLE || DEBUG
-            let icons = snapshot.dockIcons.icons
+            let icons = IGramAppIcon.isFixed ? [] : snapshot.dockIcons.icons
             if !icons.isEmpty {
                 var dockIcons: [String: TelegramApplicationIcons.Icon] = [:]
                 for (i, icon) in icons.enumerated() {

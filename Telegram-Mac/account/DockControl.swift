@@ -5,6 +5,7 @@ import SwiftSignalKit
 import ApiCredentials
 import InAppSettings
 import TelegramContext
+import TelegramUtils
 
 extension TelegramApplicationIcons.Icon {
     var path: String {
@@ -50,6 +51,7 @@ final class DockControl {
     init(_ engine: TelegramEngine, accountManager: AccountManager<TelegramAccountManagerTypes>) {
         self.engine = engine
         self.accountManager = accountManager
+        if IGramAppIcon.isFixed { DispatchQueue.main.async { Dock.setCustomAppIcon(path: nil) }; return }
         loadResources()
         observeSelection()
     }

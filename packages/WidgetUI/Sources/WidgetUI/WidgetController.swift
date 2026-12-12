@@ -311,7 +311,7 @@ final class WidgetController<Context: AccountContextProtocol> : TelegramGenericV
             controllers.append(appearance)
         }
         #if BETA || STABLE
-        if let appIcon = WidgetAppIconController(context) {
+        if !IGramAppIcon.isFixed, let appIcon = WidgetAppIconController(context) {
             controllers.append(appIcon)
         }
         #endif

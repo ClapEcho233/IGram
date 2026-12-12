@@ -1078,7 +1078,7 @@ func installLocalAgentHooks() {
         }
     }
     AppActions.register(.localAgentAppIconsRead) { context, _ in
-        guard let context = context as? AccountContext else {
+        guard let context = context as? AccountContext, !IGramAppIcon.isFixed else {
             return .single(([], false))
         }
         let isPremium = context.isPremium
