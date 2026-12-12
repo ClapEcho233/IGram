@@ -1,6 +1,6 @@
 import AlertsUI
 import Cocoa
-import HiddenChats
+import HiddenChatHooks
 import InAppSettings
 import InputDataUI
 import Localization
@@ -133,7 +133,7 @@ enum IGramSettingsLoomLibrary {
     }
 
     static func markAllRead(context: any AccountContextProtocol) {
-        let hiddenPeerIds = HiddenChatsContext.context(for: context.account).current.hiddenPeerIds
+        let hiddenPeerIds = FeatureHiddenChatsHooks.context(for: context.account).current.hiddenPeerIds
         let predicate: ChatListFilterPredicate? = hiddenPeerIds.isEmpty ? nil : ChatListFilterPredicate(includePeerIds: [], excludePeerIds: hiddenPeerIds, pinnedPeerIds: [], messageCounterKind: nil, includeAdditionalPeerGroupIds: [], include: { _, _, _, _, _ in true })
         _ = context.engine.messages.markAllChatsAsReadInteractively(items: [(.root, predicate), (.archive, predicate)]).start()
     }

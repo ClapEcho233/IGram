@@ -32,6 +32,8 @@ digest="$({
             printf '%s\n' \
                 scripts/configure_frameworks.sh \
                 scripts/framework-inputs.sh \
+                scripts/prepare-telegram-ios.sh \
+                scripts/telegram-ios-macos.patch \
                 scripts/prepare-telegram-api.py \
                 scripts/prepare-flat-serialization.py \
                 scripts/prepare-lean-sync-core.py

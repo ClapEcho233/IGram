@@ -1,4 +1,4 @@
-import AlertsUI
+import ModalAlerts
 import Postbox
 import TelegramContext
 import TelegramUtils

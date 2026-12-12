@@ -147,6 +147,6 @@ IGram 自己检查更新，不在电脑上常驻任何任务：
 
 ### 上游同步与子模块兼容维护
 
-- 上游同步可能会把 `submodules/telegram-ios` 的 gitlink 移动到新的私有 GitLab 提交。CI 会忽略该私有 gitlink，始终从公开的 `TelegramMessenger/Telegram-iOS` 克隆并检出 `TELEGRAM_IOS_REF`（默认 `4334a025cfdfcbf10ed5d98d5f07914797e7c19f`），仅初始化原生库所需的 4 个嵌套子模块（`td`、`dav1d`、`mtproto-engine`、`wallet-engine`），并依次应用 `patches/telegram-ios/public-compat.patch` 与 `patches/telegram-ios/igram-core-hooks.patch`。
-- 当上游 macOS 代码开始依赖更新版 `TelegramCore` 导致云端编译失败时，调高 `TELEGRAM_IOS_REF`，再在对应的公开 `Telegram-iOS` 提交上执行 `scripts/igram-core-patch.sh refresh` 刷新 IGram 钩子补丁，并按需更新 `patches/telegram-ios/public-compat.patch`。
+- 上游同步可能会把 `submodules/telegram-ios` 的 gitlink 移动到新的私有 GitLab 提交。CI 会忽略该私有 gitlink，始终从公开的 `TelegramMessenger/Telegram-iOS` 克隆并检出 `TELEGRAM_IOS_REF`（默认 `4334a025cfdfcbf10ed5d98d5f07914797e7c19f`），仅初始化原生库所需的 4 个嵌套子模块（`td`、`dav1d`、`mtproto-engine`、`wallet-engine`），然后先运行上游的 `scripts/prepare-telegram-ios.sh`（应用 `scripts/telegram-ios-macos.patch`），再应用 `patches/telegram-ios/igram-core-hooks.patch`。上游自 13.5.0 起已把 gitlink 固定到这个公开提交并自带兼容补丁，所以原来的 `patches/telegram-ios/public-compat.patch` 已删除。
+- 当上游 macOS 代码开始依赖更新版 `TelegramCore` 导致云端编译失败时，调高 `TELEGRAM_IOS_REF`，再在对应的公开 `Telegram-iOS` 提交上执行 `scripts/igram-core-patch.sh refresh` 刷新 IGram 钩子补丁（先运行 `sh scripts/prepare-telegram-ios.sh`，让钩子补丁基于上游补丁之后的代码）。
 - 若未指定 `LOOM_REF` 且仓库固定的 `packages/Loom` 提交是 `b4dfc82248e316d1c81fcc5b0c6c8c7fcde54471` 的祖先，CI 会自动检出 `b4dfc822` 以补齐 `.bendsBottom`；等上游将 Loom 升级超过该提交后，此回退会自动失效。

@@ -4,7 +4,8 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
 
-git -C submodules/telegram-ios apply "$root/patches/telegram-ios/public-compat.patch"
+# Upstream now ships its own public Telegram-iOS compatibility patch; it must go in before the IGram hooks.
+sh "$root/scripts/prepare-telegram-ios.sh"
 bash "$root/scripts/igram-core-patch.sh" apply
 
 if [ "${XCODE_MAJOR:-0}" -ge 27 ]; then
