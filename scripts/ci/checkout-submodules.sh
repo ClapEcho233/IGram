@@ -49,6 +49,9 @@ if [ "${#paths[@]}" -gt 0 ]; then
     git submodule update --init --recursive -- "${paths[@]}"
 fi
 
+# Upstream builds LocalAgent from tools/agent-harness; its own nested submodules aren't needed.
+git submodule update --init -- tools/agent-harness
+
 update_loom
 
 rm -rf submodules/telegram-ios

@@ -58,7 +58,7 @@ if [ -n "${APPLE_TEAM_ID:-}" ]; then
         "$root/Telegram-Mac/Telegram-Sandbox.entitlements" \
         "$root/TelegramShare/TelegramShare.entitlements" \
         "$config_swift" \
-        "$root/packages/LocalAgent/Sources/LocalAgent/LocalAgentClient.swift"; do
+        "$root/tools/agent-harness/Packages/LocalAgent/Sources/LocalAgent/LocalAgentClient.swift"; do
         sed -i '' "s/6N38VWS5BX/${APPLE_TEAM_ID}/g" "$target"
     done
 elif [ "${HAS_SIGNING_CERT:-false}" = "true" ]; then

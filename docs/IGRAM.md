@@ -105,7 +105,7 @@ scripts/igram-core-patch.sh check
 
 | 类型 | 名称 | 说明 |
 |---|---|---|
-| Variable | `APPLE_TEAM_ID` | Apple 开发者团队 ID（例如 `DR3D7VMQ32`）；只要设置它，CI 就会把团队 ID 替换进 `Config.swift`、`LocalAgentClient.swift` 和 entitlements，供本机或云端签名沿用对应 App Group 容器 |
+| Variable | `APPLE_TEAM_ID` | Apple 开发者团队 ID（例如 `DR3D7VMQ32`）；只要设置它，CI 就会把团队 ID 替换进 `Config.swift`、`tools/agent-harness` 里的 `LocalAgentClient.swift` 和 entitlements，供本机或云端签名沿用对应 App Group 容器 |
 | Secret | `MACOS_CERTIFICATE_P12_BASE64` | 可选；若希望云端直接签名，填入从本机钥匙串导出的 `Apple Development` 证书 `.p12` Base64 内容 |
 | Secret | `MACOS_CERTIFICATE_PASSWORD` | 可选；配合 `MACOS_CERTIFICATE_P12_BASE64` 使用的 `.p12` 密码 |
 | Secret | `TELEGRAM_API_ID` | 可选；个人 Telegram `api_id`（必须与 `TELEGRAM_API_HASH` 和 `ARTIFACT_PASSWORD` 同时配置） |
