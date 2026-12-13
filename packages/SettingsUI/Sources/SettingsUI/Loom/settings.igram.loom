@@ -7,7 +7,7 @@ meta swipeBackUsesDistanceThreshold = true
 import igramSettings
 import ui
 
-state data = ["ready": false, "ghost": false, "sendReadMessages": true, "sendReadStories": true, "sendOnlinePackets": true, "sendTypingStatus": true, "sendOfflineAfterOnline": false, "markReadAfterAction": true, "useScheduledMessages": false, "alertBeforeOpeningStory": false, "saveDeletedMessages": true, "saveEditsHistory": true, "deletedMark": "", "streamerMode": false, "showMessageSeconds": false, "simpleQuotesAndReplies": false, "disableAds": true, "disableStories": false, "localPremium": false, "hideSimilarChannels": false, "hideAllChatsFolder": false, "hideFolderUnreadCounters": false, "editedMark": "", "messageFiltersEnabled": false, "messageFilters": [], "hideBlockedUsers": false, "translationProvider": "telegram", "confirmStickers": false, "confirmVoice": false, "hiddenMenuItems": [], "monospaceFont": "", "wideMessages": false, "avatarCorners": 50, "serviceMessageTime": false] from igramSettings.state()
+state data = ["ready": false, "ghost": false, "sendReadMessages": true, "sendReadStories": true, "sendOnlinePackets": true, "sendTypingStatus": true, "sendOfflineAfterOnline": false, "markReadAfterAction": true, "useScheduledMessages": false, "alertBeforeOpeningStory": false, "saveDeletedMessages": true, "saveEditsHistory": true, "deletedMark": "", "streamerMode": false, "showMessageSeconds": false, "simpleQuotesAndReplies": false, "disableAds": true, "disableStories": false, "localPremium": false, "hideSimilarChannels": false, "hideAllChatsFolder": false, "hideFolderUnreadCounters": false, "editedMark": "", "messageFiltersEnabled": false, "messageFilters": [], "hideBlockedUsers": false, "translationProvider": "telegram", "confirmStickers": false, "confirmVoice": false, "hiddenMenuItems": [], "monospaceFont": "", "wideMessages": false, "floatingSidebar": true, "avatarCorners": 50, "serviceMessageTime": false] from igramSettings.state()
 
 state focus = ""
 
@@ -121,6 +121,8 @@ SettingsScreen {
             SwitchRow(title: l10n("IGram.Settings.Appearance.ServiceTime"), on: data.serviceMessageTime, id: "serviceMessageTime")
             RowSeparator()
             SwitchRow(title: l10n("IGram.Settings.Appearance.Wide"), on: data.wideMessages, id: "wideMessages")
+            RowSeparator()
+            SwitchRow(title: l10n("IGram.Settings.Appearance.FloatingSidebar"), on: data.floatingSidebar, id: "floatingSidebar")
             RowSeparator()
             SelectorRow(title: l10n("IGram.Settings.Avatars"), value: cornersTitle(data.avatarCorners), id: "avatarCorners")
             RowSeparator()

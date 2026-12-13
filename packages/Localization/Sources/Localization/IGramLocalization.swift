@@ -81,6 +81,7 @@ private let igramSimplifiedChinese: [String: String] = [
     "IGram.Settings.Chats.Footer": "消息过滤按关键词、正则表达式或被拉黑的发送者隐藏收到的消息。Google 翻译会把文字发给 Google 而不是 Telegram，不需要 Premium。右键消息可使用消息截图、查看按钮回调数据和贴纸包作者；聊天菜单可以跳到第一条消息。",
     "IGram.Settings.Appearance.ServiceTime": "服务消息显示时间",
     "IGram.Settings.Appearance.Wide": "加宽消息",
+    "IGram.Settings.Appearance.FloatingSidebar": "悬浮侧栏",
     "IGram.Settings.Avatars": "头像形状",
     "IGram.Settings.Font": "代码字体",
     "IGram.Settings.Font.System": "系统默认",

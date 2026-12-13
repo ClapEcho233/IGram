@@ -48,6 +48,7 @@ enum IGramSettingsLoomLibrary {
             "hiddenMenuItems": .list(state.hiddenMenuItems.map { Value.string($0) }),
             "monospaceFont": .string(state.monospaceFont),
             "wideMessages": .bool(state.wideMessages),
+            "floatingSidebar": .bool(state.floatingSidebar),
             "avatarCorners": .int(state.avatarCorners),
             "serviceMessageTime": .bool(state.serviceMessageTime),
         ]
@@ -81,6 +82,7 @@ enum IGramSettingsLoomLibrary {
         case "confirmStickers": state.confirmStickers.toggle()
         case "confirmVoice": state.confirmVoice.toggle()
         case "wideMessages": state.wideMessages.toggle()
+        case "floatingSidebar": state.floatingSidebar.toggle()
         case "serviceMessageTime": state.serviceMessageTime.toggle()
         default: break
         }

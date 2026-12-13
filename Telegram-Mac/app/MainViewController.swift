@@ -83,6 +83,12 @@ final class MainController_View: View {
         backdrop.update(cornerRadius: 0)
     }
 
+    func igramShellCorners(compact: Bool) {
+        let radius = IGramFloatingSidebar.isEnabled ? MainShellLoomLibrary.shellCornerRadius(compact: compact) : 0
+        contentView.layer?.cornerRadius = radius
+        backdrop?.update(cornerRadius: radius)
+    }
+
     func addContentView(_ view: NSView) {
         contentView.addSubview(view)
     }

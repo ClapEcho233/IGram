@@ -436,6 +436,7 @@ enum L {
         static var openPeerOpen: String { Localization.translate(key: "IGram.OpenPeer.Open", hash: 0x094fa8f7d5a19b3b) }
         static var openPeerPlaceholder: String { Localization.translate(key: "IGram.OpenPeer.Placeholder", hash: 0x853eba30bc601231) }
         static var openPeerTitle: String { Localization.translate(key: "IGram.OpenPeer.Title", hash: 0xa54a504ef9ac28d6) }
+        static var settingsAppearanceFloatingSidebar: String { Localization.translate(key: "IGram.Settings.Appearance.FloatingSidebar", hash: 0xb166e49c133cdd35) }
         static var settingsAppearanceFooter: String { Localization.translate(key: "IGram.Settings.Appearance.Footer", hash: 0x0fa8e302fc3d8766) }
         static var settingsAppearanceHeader: String { Localization.translate(key: "IGram.Settings.Appearance.Header", hash: 0xf7808667d4969a20) }
         static var settingsAppearanceSeconds: String { Localization.translate(key: "IGram.Settings.Appearance.Seconds", hash: 0x87b2182d2cf78bc4) }

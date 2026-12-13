@@ -24,6 +24,7 @@ IGram 是 [telegram-macos](https://github.com/TelegramMessenger/telegram-macos) 
 | 外观 | 消息时间显示秒 | 关 |
 | | 服务消息显示时间 | 关 |
 | | 宽消息：气泡最大宽度放大到 1.6 倍 | 关 |
+| | 悬浮侧栏：恢复 Telegram 13.5.0 之前的悬浮侧栏，左侧聊天列表四周留 8 像素间距并带圆角；关掉回到上游贴边的样式 | 开 |
 | | 头像圆角：圆形、圆角或方形（重启后对已缓存的头像生效） | 圆形 |
 | | App 图标固定为 MonoBlack，去掉了上游的图标选择（设置 ▸ 外观、空聊天页卡片），也不再从 @macos_app_icons 频道下载图标 | — |
 | | 等宽字体：代码块和行内代码使用的字体名，留空用默认 | 默认 |
@@ -50,6 +51,7 @@ IGram 是 [telegram-macos](https://github.com/TelegramMessenger/telegram-macos) 
 
 - `packages/InAppSettings/Sources/InAppSettings/IGramSettings.swift`：设置存储
 - `Telegram-Mac/Assets.xcassets/IGramAppIcon.appiconset` 和 `packages/TelegramUtils/Sources/TelegramUtils/IGramAppIcon.swift`：固定的 App 图标（`common.xcconfig` 里 `TELEGRAM_APP_ICON = IGramAppIcon`），以及关掉图标选择的开关
+- `packages/TelegramUtils/Sources/TelegramUtils/IGramFloatingSidebar.swift`：悬浮侧栏的间距和圆角，挂在 `ApplicationContext`（`updateSplitChrome`、`applyWindowChrome`）和 `MainController_View.igramShellCorners`
 - `packages/TelegramUtils/Sources/TelegramUtils/IGramRuntime.swift`：幽灵模式、主播模式、删除标记、编辑记录存储，以及界面开关 `IGramInterface`（回复图案、相似频道、文件夹）
 - `packages/SettingsUI/Sources/SettingsUI/IGramSettingsSearch.swift`：设置搜索里的 IGram 选项
 - `packages/SettingsUI/Sources/SettingsUI/Loom/settings.igram.loom`、`igram.edithistory.loom` 和 `IGramSettingsLoomLibrary.swift`：设置页和编辑记录弹窗

@@ -47,6 +47,7 @@ func igramSearchableItems<Context: AccountContextProtocol>(context: Context) -> 
         (31, "menuItems", L.iGram.settingsMenuItems, chats),
         (32, "openPeer", L.iGram.settingsOpenPeer, tools),
         (33, "markAllRead", L.iGram.settingsMarkAllRead, tools),
+        (34, "floatingSidebar", L.iGram.settingsAppearanceFloatingSidebar, appearance),
     ]
     return rows.map { row in
         let focus = row.focus

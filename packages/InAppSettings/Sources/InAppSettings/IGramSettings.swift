@@ -34,6 +34,7 @@ public struct IGramSettingsState: Codable, Equatable {
     public var wideMessages: Bool = false
     public var avatarCorners: Int = IGramSettingsState.circleAvatarCorners
     public var serviceMessageTime: Bool = false
+    public var floatingSidebar: Bool = true
 
     public static let defaultDeletedMark = "🧹"
     public static let telegramTranslation = "telegram"
@@ -81,6 +82,7 @@ public struct IGramSettingsState: Codable, Equatable {
         self.wideMessages = value(.wideMessages, fallback.wideMessages)
         self.avatarCorners = value(.avatarCorners, fallback.avatarCorners)
         self.serviceMessageTime = value(.serviceMessageTime, fallback.serviceMessageTime)
+        self.floatingSidebar = value(.floatingSidebar, fallback.floatingSidebar)
     }
 
     public var usesGoogleTranslation: Bool {

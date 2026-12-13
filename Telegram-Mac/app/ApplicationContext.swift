@@ -1047,6 +1047,7 @@ final class AuthorizedApplicationContext: NSObject, LoomSplitViewDelegate {
 
         
         someActionsDisposable.add(applyUpdateTextIfNeeded(context.account.postbox).start())
+        someActionsDisposable.add((IGramFloatingSidebar.changes |> deliverOnMainQueue).start(next: { [weak self] _ in self?.igramFloatingSidebarChanged() }))
         
         if let folders = folders {
             self.updateFoldersSidebar(with: folders, layout: context.layout)
@@ -1189,7 +1190,7 @@ final class AuthorizedApplicationContext: NSObject, LoomSplitViewDelegate {
         if state == .single {
             leftController.insets = hasFolders ? NSEdgeInsets(top: 8, left: 8, bottom: 8, right: 8) : NSEdgeInsets()
         } else {
-            leftController.insets = NSEdgeInsets()
+            leftController.insets = IGramFloatingSidebar.dualInsets
         }
 
         let folderAtWindowEdge = hasFolders && !chatListOnRight && !foldersOnRight
@@ -1859,6 +1860,14 @@ final class AuthorizedApplicationContext: NSObject, LoomSplitViewDelegate {
         }
     }
 
+    private func igramFloatingSidebarChanged() {
+        let split = view.splitView
+        split.updateSidebarLayout(animated: true) {
+            updateSplitChrome(for: split.layoutState, animated: true)
+        }
+        leftController.genericView.igramShellCorners(compact: appliedChromeMode == .compact)
+    }
+
     private func applyWindowChrome(forState state: SplitViewState) {
         if isInFullScreenTransition {
             pendingApplyWindowChrome = true
@@ -1869,6 +1878,7 @@ final class AuthorizedApplicationContext: NSObject, LoomSplitViewDelegate {
             return
         }
         appliedChromeMode = mode
+        leftController.genericView.igramShellCorners(compact: mode == .compact)
         window.applyChrome(mode)
         window.clampToScreen()
     }

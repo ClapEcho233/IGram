@@ -36,7 +36,7 @@ final class IGramSettingsFlowTests: XCTestCase {
 
     private static func state(sendReadMessages: Bool = true, sendReadStories: Bool = true, saveDeletedMessages: Bool = true, deletedMark: String = "🧹", filters: [String] = [], hiddenMenuItems: [String] = []) -> Value {
         var fields: [String: Value] = ["ready": .bool(true), "ghost": .bool(false), "sendReadMessages": .bool(sendReadMessages), "sendReadStories": .bool(sendReadStories), "saveDeletedMessages": .bool(saveDeletedMessages), "deletedMark": .string(deletedMark)]
-        for key in ["sendOnlinePackets", "sendTypingStatus", "markReadAfterAction", "saveEditsHistory", "disableAds", "messageFiltersEnabled"] {
+        for key in ["sendOnlinePackets", "sendTypingStatus", "markReadAfterAction", "saveEditsHistory", "disableAds", "messageFiltersEnabled", "floatingSidebar"] {
             fields[key] = .bool(true)
         }
         for key in ["sendOfflineAfterOnline", "useScheduledMessages", "alertBeforeOpeningStory", "streamerMode", "showMessageSeconds", "simpleQuotesAndReplies", "disableStories", "localPremium", "hideSimilarChannels", "hideAllChatsFolder", "hideFolderUnreadCounters", "hideBlockedUsers", "confirmStickers", "confirmVoice", "wideMessages", "serviceMessageTime"] {
@@ -113,7 +113,7 @@ final class IGramSettingsFlowTests: XCTestCase {
         let runtime = try runtime(h, "settings.igram")
         XCTAssertEqual(ids(runtime), [])
         h.push?(Self.state())
-        XCTAssertEqual(ids(runtime), ["ghost", "sendReadMessages", "sendReadStories", "sendOnlinePackets", "sendTypingStatus", "sendOfflineAfterOnline", "useScheduledMessages", "alertBeforeOpeningStory", "saveDeletedMessages", "saveEditsHistory", "marks", "deletedMessages", "filters", "translationProvider", "confirmStickers", "confirmVoice", "menuItems", "showMessageSeconds", "streamerMode", "simpleQuotesAndReplies", "serviceMessageTime", "wideMessages", "avatarCorners", "monospaceFont", "disableAds", "disableStories", "localPremium", "hideSimilarChannels", "hideAllChatsFolder", "hideFolderUnreadCounters", "openPeer", "markAllRead", "reset"])
+        XCTAssertEqual(ids(runtime), ["ghost", "sendReadMessages", "sendReadStories", "sendOnlinePackets", "sendTypingStatus", "sendOfflineAfterOnline", "useScheduledMessages", "alertBeforeOpeningStory", "saveDeletedMessages", "saveEditsHistory", "marks", "deletedMessages", "filters", "translationProvider", "confirmStickers", "confirmVoice", "menuItems", "showMessageSeconds", "streamerMode", "simpleQuotesAndReplies", "serviceMessageTime", "wideMessages", "floatingSidebar", "avatarCorners", "monospaceFont", "disableAds", "disableStories", "localPremium", "hideSimilarChannels", "hideAllChatsFolder", "hideFolderUnreadCounters", "openPeer", "markAllRead", "reset"])
         h.push?(Self.state(saveDeletedMessages: false))
         XCTAssertFalse(ids(runtime).contains("deletedMessages"))
         h.push?(Self.state(sendReadMessages: false))
@@ -127,10 +127,10 @@ final class IGramSettingsFlowTests: XCTestCase {
         let h = Harness()
         let runtime = try runtime(h, "settings.igram")
         h.push?(Self.state())
-        for id in ["ghost", "sendTypingStatus", "useScheduledMessages", "alertBeforeOpeningStory", "saveDeletedMessages", "streamerMode", "simpleQuotesAndReplies", "confirmStickers", "confirmVoice", "serviceMessageTime", "wideMessages", "localPremium", "hideSimilarChannels", "hideAllChatsFolder", "hideFolderUnreadCounters", "reset"] {
+        for id in ["ghost", "sendTypingStatus", "useScheduledMessages", "alertBeforeOpeningStory", "saveDeletedMessages", "streamerMode", "simpleQuotesAndReplies", "confirmStickers", "confirmVoice", "serviceMessageTime", "wideMessages", "floatingSidebar", "localPremium", "hideSimilarChannels", "hideAllChatsFolder", "hideFolderUnreadCounters", "reset"] {
             try tap(runtime, id)
         }
-        XCTAssertEqual(h.calls, ["toggle ghost", "toggle sendTypingStatus", "toggle useScheduledMessages", "toggle alertBeforeOpeningStory", "toggle saveDeletedMessages", "toggle streamerMode", "toggle simpleQuotesAndReplies", "toggle confirmStickers", "toggle confirmVoice", "toggle serviceMessageTime", "toggle wideMessages", "toggle localPremium", "toggle hideSimilarChannels", "toggle hideAllChatsFolder", "toggle hideFolderUnreadCounters", "reset"])
+        XCTAssertEqual(h.calls, ["toggle ghost", "toggle sendTypingStatus", "toggle useScheduledMessages", "toggle alertBeforeOpeningStory", "toggle saveDeletedMessages", "toggle streamerMode", "toggle simpleQuotesAndReplies", "toggle confirmStickers", "toggle confirmVoice", "toggle serviceMessageTime", "toggle wideMessages", "toggle floatingSidebar", "toggle localPremium", "toggle hideSimilarChannels", "toggle hideAllChatsFolder", "toggle hideFolderUnreadCounters", "reset"])
     }
 
     func testLinksOpenPagesAndTools() throws {
