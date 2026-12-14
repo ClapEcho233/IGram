@@ -26,6 +26,8 @@ IGram 是 [telegram-macos](https://github.com/TelegramMessenger/telegram-macos) 
 | | 宽消息：气泡最大宽度放大到 1.6 倍 | 关 |
 | | 悬浮侧栏：恢复 Telegram 13.5.0 之前的悬浮侧栏，左侧聊天列表四周留 8 像素间距并带圆角；关掉回到上游贴边的样式 | 开 |
 | | 头像圆角：圆形、圆角或方形（重启后对已缓存的头像生效） | 圆形 |
+| | “未读消息”分隔改成一条细线，文字居中；有壁纸时文字放在和日期一样的小底色上 | — |
+| | 用输入法打字时，“输入消息…”占位文字在组字开始时就隐藏，不再和拼音重叠 | — |
 | | App 图标固定为 MonoBlack，去掉了上游的图标选择（设置 ▸ 外观、空聊天页卡片），也不再从 @macos_app_icons 频道下载图标 | — |
 | | 等宽字体：代码块和行内代码使用的字体名，留空用默认 | 默认 |
 | | 主播模式：截图、录屏、屏幕共享时隐藏窗口 | 关 |
@@ -60,6 +62,8 @@ IGram 是 [telegram-macos](https://github.com/TelegramMessenger/telegram-macos) 
 - `packages/SettingsUI/Sources/SettingsUI/Loom/igram.marks.loom`、`igram.filters.loom`、`igram.menu.loom`、`igram.font.loom`、`igram.openpeer.loom`：设置的子页面
 - `packages/ChatUI/Sources/ChatUI/IGramChatMenuItems.swift`：消息右键菜单（编辑记录、消息截图、回调数据、贴纸包作者、隐藏菜单项）、聊天标题菜单、发送前确认
 - `packages/ChatUI/Sources/ChatUI/Loom/igram.deleted.loom` 和 `IGramDeletedLoomLibrary.swift`：已删除的消息列表
+- `packages/ChatUI/Sources/ChatUI/IGramUnreadDivider.swift`：“未读消息”细线分隔，挂在 `ChatLoomDrawnService.unread` 和 `ChatLoomUnreadRowItem.text`
+- `packages/InputView/Sources/InputView/ChatInputTextView.swift`：`InputTextView.setMarkedText`/`unmarkText` 通知输入框刷新占位文字（`igramMarkedTextChanged`）
 - `packages/Localization/Sources/Localization/IGramLocalization.swift`：`IGram.*` 字符串的简体中文
 
 ## TelegramCore 补丁

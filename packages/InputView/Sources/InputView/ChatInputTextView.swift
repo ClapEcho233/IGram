@@ -348,6 +348,7 @@ open class ChatInputTextView: ScrollView, NSTextViewDelegate {
         textView.frame = self.bounds
         emojiContent.frame = self.bounds
         self.textView.delegate = self
+        self.textView.igramMarkedTextChanged = { [weak self] in self?.updatePlaceholder(animated: false) }
 
         containerView.addSubview(textView)
         containerView.addSubview(emojiContent)
@@ -507,7 +508,7 @@ open class ChatInputTextView: ScrollView, NSTextViewDelegate {
     }
     
     private func updatePlaceholder(animated: Bool) {
-        if let placeholderString = placeholderString, self.attributedText.string.isEmpty {
+        if let placeholderString = placeholderString, self.attributedText.string.isEmpty, self.textView.markedRange().length == 0 {
             let current: NSView & ChatInputTextLabel
             let isNew: Bool
             if let view = self.placeholder {
@@ -618,6 +619,7 @@ public final class InputTextView: BaseTextView, NSLayoutManagerDelegate, NSTextS
     
     
     public weak var customDelegate: ChatInputTextViewDelegate?
+    var igramMarkedTextChanged: (() -> Void)?
     private var quoteContinuation: (location: Int, quote: TextInputTextQuoteAttribute)?
     private var insertedText: String?
     
@@ -1648,6 +1650,12 @@ public final class InputTextView: BaseTextView, NSLayoutManagerDelegate, NSTextS
             return
         }
         super.unmarkText()
+        self.igramMarkedTextChanged?()
+    }
+
+    public override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
+        super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
+        self.igramMarkedTextChanged?()
     }
 
     public override func insertText(_ string: Any, replacementRange: NSRange) {
