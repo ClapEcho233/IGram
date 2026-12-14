@@ -78,7 +78,7 @@ scripts/igram-core-patch.sh check
 
 ## 上游同步
 
-`.github/workflows/sync-upstream.yml` 每 6 小时把上游 `master` 合并进本仓库的 `master`。
+`.github/workflows/sync-upstream.yml` 每天一次（UTC 11:23）把上游 `master` 合并进本仓库的 `master`，也可以手动触发。合并带进了会影响应用的改动时，它会触发一次 `Build IGram`；上游没有新提交、或者只改了文档和工作流时不构建。
 
 - 有冲突时这次运行会失败，摘要里列出冲突文件。在本地解决：`git fetch upstream && git merge upstream/master`，修好后推送。
 - 上游改了 `.github/workflows` 时默认令牌推不上去。在仓库页面点一次 Sync fork，或者添加一个 `SYNC_TOKEN` 密钥（对本仓库有 Contents 和 Workflows 写权限的 fine-grained token）。
@@ -89,11 +89,12 @@ scripts/igram-core-patch.sh check
 
 ### 触发方式
 
-- 推送到 `master` 或 `ci/**` 分支。
+- 推送到 `master` 或 `ci/**` 分支，且改动涉及文档（`docs/`、`*.md`）、`.github/` 和 `LICENSE` 以外的文件。只改工作流不会自动构建，需要时手动触发。已经构建成功过的提交再次推送时跳过。
 - 手动触发（`workflow_dispatch`），可指定 `configuration`（`Release` / `Debug`，默认 `Release`）、`telegram_ios_ref`、`loom_ref`。
-- `Sync upstream` 工作流（每 6 小时）成功后经 `workflow_run` 自动触发：只有当 `master` 的最新提交既没有构建成功、也没有正在进行的构建时才实际执行。
-- 推送和手动触发按分支开启 `concurrency` 并发取消，新提交会自动取消同一分支的旧运行。同步触发的运行单独排队，从不取消正在进行的构建。
-- GitHub 偶尔在 15 分钟内分配不到 `xcode-27` runner（注解为 “The job was not acquired by Runner”），这样失败的运行会由 `Retry IGram build` 工作流自动重跑失败的任务，最多到第 3 次尝试。
+- `Sync upstream` 合并了上游的代码改动后，用 `workflow_dispatch` 在 `master` 上触发（配置了 `SYNC_TOKEN` 时由推送本身触发）。
+- 同一分支只保留一个构建：新的运行会取消同一分支上还没跑完的旧运行。
+- `checks` 任务（本地化校验和流程测试）通过后才开始 `frameworks` 和 `build`，测试失败时不再白跑两小时的编译。`frameworks` 最长 2 小时、`build` 最长 4 小时后超时。
+- GitHub 偶尔在 15 分钟内分配不到 `xcode-27` runner（注解为 “The job was not acquired by Runner”），这样失败的运行会由 `Retry IGram build` 工作流自动重跑失败的任务，只重跑一次。
 
 ### 任务划分与缓存
 

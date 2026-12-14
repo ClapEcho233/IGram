@@ -22,21 +22,25 @@ on:
     branches:
       - master
       - 'ci/**'
-    paths-ignore:
-      - 'docs/**'
-  workflow_run:
-    workflows:
-      - Sync upstream
-    types:
-      - completed
+    # Only changes that can affect the app start a build. Workflow edits
+    # don't; run the workflow by hand to try one.
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      - '!.github/**'
+      - '!LICENSE*'
 
 permissions:
   contents: read
   actions: read
 
+# One build per branch: a newer commit cancels the older run instead of
+# building both. Sync upstream starts builds by workflow_dispatch on master,
+# so they share this group with pushes.
 concurrency:
-  group: igram-build-${{ github.event_name == 'workflow_run' && 'sync' || github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'workflow_run' }}
+  group: igram-build-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   FRAMEWORK_CACHE_PATHS: |
@@ -65,20 +69,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
-          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          HEAD_SHA: ${{ github.sha }}
           RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
-          if [ "$EVENT_NAME" != "workflow_run" ]; then
+          # A manual run always builds. A push skips commits that already
+          # have a successful build (for example the same commit pushed to
+          # another branch).
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             echo "should_run=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if [ "$RUN_CONCLUSION" != "success" ]; then
-            echo "should_run=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          head_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq '.object.sha')"
-          existing="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?head_sha=$head_sha&per_page=30" --jq "[.workflow_runs[] | select(.id != $RUN_ID) | select(.conclusion == \"success\" or .status != \"completed\")] | length")"
+          existing="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?head_sha=$HEAD_SHA&status=success&per_page=30" --jq "[.workflow_runs[] | select(.id != $RUN_ID)] | length")"
           if [ "$existing" -gt 0 ]; then
             echo "should_run=false" >> "$GITHUB_OUTPUT"
           else
@@ -94,7 +96,6 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_run' && 'master' || '' }}
           submodules: false
 
       - name: Select Xcode
@@ -114,11 +115,13 @@ jobs:
       - name: Run LoomTelegram flow tests
         run: swift test --package-path packages/LoomTelegram --filter "IGramSettingsFlowTests|SettingsRootFlowTests"
 
+  # Waits for the checks so a failing test stops the run before the long
+  # native and app builds.
   frameworks:
-    needs: gate
+    needs: [gate, checks]
     if: needs.gate.outputs.should_run == 'true'
     runs-on: xcode-27
-    timeout-minutes: 240
+    timeout-minutes: 120
     env:
       TELEGRAM_IOS_REF: ${{ inputs.telegram_ios_ref || vars.TELEGRAM_IOS_REF || '4334a025cfdfcbf10ed5d98d5f07914797e7c19f' }}
       LOOM_REF: ${{ inputs.loom_ref || vars.LOOM_REF || '' }}
@@ -128,7 +131,6 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_run' && 'master' || '' }}
           submodules: false
 
       - name: Select Xcode
@@ -190,7 +192,7 @@ jobs:
     needs: [gate, frameworks]
     if: needs.gate.outputs.should_run == 'true'
     runs-on: xcode-27
-    timeout-minutes: 360
+    timeout-minutes: 240
     env:
       CONFIGURATION: ${{ inputs.configuration || 'Release' }}
       TELEGRAM_IOS_REF: ${{ inputs.telegram_ios_ref || vars.TELEGRAM_IOS_REF || '4334a025cfdfcbf10ed5d98d5f07914797e7c19f' }}
@@ -200,7 +202,6 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_run' && 'master' || '' }}
           submodules: false
 
       - name: Detect signing configuration

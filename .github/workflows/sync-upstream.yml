@@ -2,11 +2,13 @@ name: Sync upstream
 
 on:
   schedule:
-    - cron: '23 */6 * * *'
+    # Once a day (11:23 UTC). Each merge starts a two-hour macOS build.
+    - cron: '23 11 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: sync-upstream
@@ -21,6 +23,7 @@ jobs:
       UPSTREAM_URL: https://github.com/TelegramMessenger/telegram-macos.git
       UPSTREAM_BRANCH: master
       TARGET_BRANCH: master
+      HAS_SYNC_TOKEN: ${{ secrets.SYNC_TOKEN != '' }}
     steps:
       - name: Check out the fork
         uses: actions/checkout@v4
@@ -37,6 +40,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git fetch --no-tags "$UPSTREAM_URL" "$UPSTREAM_BRANCH"
+          echo "before=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           upstream=$(git rev-parse FETCH_HEAD)
           if git merge-base --is-ancestor "$upstream" HEAD; then
             echo "Already contains upstream $upstream." >> "$GITHUB_STEP_SUMMARY"
@@ -74,3 +78,22 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
+
+      # A push with the default token starts no workflows, so start the build
+      # here, and only when the merge changed something the app is built from
+      # (the same paths as build.yml's push filter). With SYNC_TOKEN the push
+      # itself starts the build.
+      - name: Start the build
+        if: steps.merge.outputs.changed == 'true' && env.HAS_SYNC_TOKEN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ steps.merge.outputs.before }}
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only "$BEFORE" HEAD -- . ':(exclude)docs/**' ':(exclude)*.md' ':(exclude).github/**' ':(exclude)LICENSE*' | wc -l)"
+          if [ "$changed" -eq 0 ]; then
+            echo "Upstream changed only docs or workflows; no build." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/dispatches" -f ref="$TARGET_BRANCH"
+          echo "Started Build IGram for the merge ($changed files changed)." >> "$GITHUB_STEP_SUMMARY"
