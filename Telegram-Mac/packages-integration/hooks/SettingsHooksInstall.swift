@@ -375,7 +375,7 @@ private func appUpdateLoomState(_ state: AppUpdateState) -> AppUpdateLoomLibrary
 
 func AppUpdateViewController(modal: Bool = false) -> ViewController? {
     let state = appUpdateStateSignal |> map(appUpdateLoomState)
-    let libraries = AppUpdateLoomLibrary.make(state: state, check: {
+    let libraries = IGramUpdater.isAvailable ? IGramUpdater.libraries() : AppUpdateLoomLibrary.make(state: state, check: {
         appUpdateCheck()
     }, download: {
         appUpdateDownload()

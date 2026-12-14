@@ -2,15 +2,11 @@ import Cocoa
 import InAppSettings
 import SwiftSignalKit
 
-/// IGram ▸ Appearance ▸ Floating Sidebar. Telegram 13.5.0 made the chat list
-/// pane flush with the window; this keeps the older floating "island": an 8 pt
-/// gap around the list in the two-pane layout and rounded corners on the shell.
 public enum IGramFloatingSidebar {
     public static var isEnabled: Bool {
         return IGramSettings.shared.current.floatingSidebar
     }
 
-    /// Fires on every change of the setting (not on the first value).
     public static var changes: Signal<Bool, NoError> {
         return Signal { subscriber in
             var first = true
@@ -24,8 +20,24 @@ public enum IGramFloatingSidebar {
         }
     }
 
-    /// Insets of the chat list pane in the two-pane layout.
+    public static let gap: CGFloat = 8
+    static let minimumCornerRadius: CGFloat = 6
+
     public static var dualInsets: NSEdgeInsets {
-        return isEnabled ? NSEdgeInsets(top: 8, left: 8, bottom: 8, right: 0) : NSEdgeInsets()
+        return isEnabled ? NSEdgeInsets(top: gap, left: gap, bottom: gap, right: 0) : NSEdgeInsets()
+    }
+
+    public static var windowCornerRadius: CGFloat {
+        if #available(macOS 26.0, *) {
+            return 16
+        }
+        return 10
+    }
+
+    public static func panelCornerRadius(compact: Bool) -> CGFloat {
+        guard isEnabled, !compact else {
+            return 0
+        }
+        return max(windowCornerRadius - gap, minimumCornerRadius)
     }
 }

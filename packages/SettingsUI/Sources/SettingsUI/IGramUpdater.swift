@@ -1,8 +1,8 @@
-import AlertsUI
 import Cocoa
 import Localization
-import TelegramUtils
-import TGUIKit
+import LoomCore
+import LoomTelegram
+import SwiftSignalKit
 
 public enum IGramUpdater {
     struct Build {
@@ -20,9 +20,9 @@ public enum IGramUpdater {
 
     static let defaultRepository = "ClapEcho233/IGram"
     static let maxResponseSize = 4 << 20
-    static let launchDelay: TimeInterval = 5
-    private static var checkedOnLaunch = false
     private static var isUpdating = false
+    private static var pendingBuild: Build?
+    private static let statePromise = ValuePromise<AppUpdateLoomLibrary.State>(AppUpdateLoomLibrary.State(status: .checking), ignoreRepeated: true)
 
     static var repository: String {
         return (Bundle.main.object(forInfoDictionaryKey: "IGramRepository") as? String) ?? defaultRepository
@@ -40,58 +40,77 @@ public enum IGramUpdater {
         return currentCommit != nil && helperPath != nil
     }
 
-    public static func install() {
-        IGramRuntime.checkForUpdates = { window, manual in
-            if manual {
-                check(window: window, manual: true)
-            } else {
-                checkOnLaunch(window: window)
-            }
-        }
+    static var currentText: String {
+        let version = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? ""
+        let commit = currentCommit.map { String($0.prefix(8)) } ?? ""
+        return L.iGram.updateCurrent([version, commit].filter { !$0.isEmpty }.joined(separator: " · "))
     }
 
-    public static func checkOnLaunch(window: Window) {
-        guard !checkedOnLaunch, isAvailable else {
-            return
-        }
-        checkedOnLaunch = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + launchDelay) { [weak window] in
-            if let window {
-                check(window: window, manual: false)
-            }
-        }
+    static func summary(_ build: Build) -> String {
+        let commit = String(build.commit.prefix(8))
+        return build.title.isEmpty ? commit : build.title + " (" + commit + ")"
     }
 
-    public static func check(window: Window, manual: Bool) {
-        guard isAvailable, let current = currentCommit else {
-            if manual {
-                alert(for: window, header: "IGram", info: L.iGram.updateUnavailable)
-            }
-            return
-        }
+    public static func libraries() -> LoomLibraries {
+        check()
+        return AppUpdateLoomLibrary.make(state: statePromise.get(), check: {
+            IGramUpdater.check()
+        }, download: {
+            IGramUpdater.download()
+        }, install: {})
+    }
+
+    static func check() {
         guard !isUpdating else {
-            if manual {
-                showModalText(for: window, text: L.iGram.updateDownloading)
-            }
             return
         }
+        guard isAvailable, let current = currentCommit else {
+            statePromise.set(AppUpdateLoomLibrary.State(status: .failed(L.iGram.updateUnavailable)))
+            return
+        }
+        statePromise.set(AppUpdateLoomLibrary.State(status: .checking))
         latestBuild { build in
+            guard !isUpdating else {
+                return
+            }
             guard let build else {
-                if manual {
-                    alert(for: window, header: "IGram", info: L.iGram.updateCheckFailed)
-                }
+                pendingBuild = nil
+                statePromise.set(AppUpdateLoomLibrary.State(status: .failed(L.iGram.updateCheckFailed)))
                 return
             }
-            guard build.commit != current else {
-                if manual {
-                    alert(for: window, header: "IGram", info: L.iGram.updateUpToDate)
-                }
-                return
+            if build.commit == current {
+                pendingBuild = nil
+                statePromise.set(AppUpdateLoomLibrary.State(status: .upToDate, text: L.iGram.updateUpToDate + "\n" + currentText))
+            } else {
+                pendingBuild = build
+                statePromise.set(AppUpdateLoomLibrary.State(status: .available, version: summary(build), text: currentText))
             }
-            let summary = build.title.isEmpty ? String(build.commit.prefix(8)) : build.title + " (" + String(build.commit.prefix(8)) + ")"
-            verifyAlert(for: window, header: "IGram", information: L.iGram.updateAvailable(summary), ok: L.iGram.updateInstall, cancel: L.iGram.updateLater, successHandler: { _ in
-                prepare(build, window: window)
-            })
+        }
+    }
+
+    static func download() {
+        guard let build = pendingBuild, let helperPath = helperPath, !isUpdating else {
+            return
+        }
+        isUpdating = true
+        statePromise.set(AppUpdateLoomLibrary.State(status: .downloading(current: 0, total: 0), version: summary(build), text: L.iGram.updateDownloading))
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/bash")
+        process.arguments = [helperPath, "prepare", "--repo", repository, "--run", String(build.runId), "--commit", build.commit, "--artifact", build.artifact]
+        process.terminationHandler = { process in
+            let succeeded = process.terminationStatus == 0
+            DispatchQueue.main.async {
+                if succeeded {
+                    restart()
+                } else {
+                    failed()
+                }
+            }
+        }
+        do {
+            try process.run()
+        } catch {
+            failed()
         }
     }
 
@@ -161,51 +180,26 @@ public enum IGramUpdater {
         }
     }
 
-    static func prepare(_ build: Build, window: Window) {
-        guard let helperPath = helperPath, !isUpdating else {
-            return
-        }
-        isUpdating = true
-        showModalText(for: window, text: L.iGram.updateDownloading)
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/bin/bash")
-        process.arguments = [helperPath, "prepare", "--repo", repository, "--run", String(build.runId), "--commit", build.commit, "--artifact", build.artifact]
-        process.terminationHandler = { process in
-            let succeeded = process.terminationStatus == 0
-            DispatchQueue.main.async {
-                if succeeded {
-                    restart(window: window)
-                } else {
-                    failed(window: window)
-                }
-            }
-        }
-        do {
-            try process.run()
-        } catch {
-            failed(window: window)
-        }
-    }
-
-    static func restart(window: Window) {
+    static func restart() {
         guard let helperPath = helperPath else {
-            failed(window: window)
+            failed()
             return
         }
+        statePromise.set(AppUpdateLoomLibrary.State(status: .installing))
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/bash")
         process.arguments = [helperPath, "install", "--app", Bundle.main.bundlePath, "--pid", String(ProcessInfo.processInfo.processIdentifier), "--relaunch"]
         do {
             try process.run()
         } catch {
-            failed(window: window)
+            failed()
             return
         }
         NSApp.terminate(nil)
     }
 
-    static func failed(window: Window) {
+    static func failed() {
         isUpdating = false
-        alert(for: window, header: "IGram", info: L.iGram.updateFailed)
+        statePromise.set(AppUpdateLoomLibrary.State(status: .failed(L.iGram.updateFailed), text: currentText))
     }
 }

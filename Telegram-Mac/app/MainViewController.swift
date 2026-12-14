@@ -84,8 +84,11 @@ final class MainController_View: View {
     }
 
     func igramShellCorners(compact: Bool) {
-        let radius = IGramFloatingSidebar.isEnabled ? MainShellLoomLibrary.shellCornerRadius(compact: compact) : 0
+        let radius = IGramFloatingSidebar.panelCornerRadius(compact: compact)
         contentView.layer?.cornerRadius = radius
+        if #available(macOS 10.15, *) {
+            contentView.layer?.cornerCurve = .continuous
+        }
         backdrop?.update(cornerRadius: radius)
     }
 

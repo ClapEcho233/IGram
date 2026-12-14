@@ -24,9 +24,9 @@ IGram 是 [telegram-macos](https://github.com/TelegramMessenger/telegram-macos) 
 | 外观 | 消息时间显示秒 | 关 |
 | | 服务消息显示时间 | 关 |
 | | 宽消息：气泡最大宽度放大到 1.6 倍 | 关 |
-| | 悬浮侧栏：恢复 Telegram 13.5.0 之前的悬浮侧栏，左侧聊天列表四周留 8 像素间距并带圆角；关掉回到上游贴边的样式 | 开 |
+| | 悬浮侧栏：恢复 Telegram 13.5.0 之前的悬浮侧栏，左侧聊天列表四周留 8 像素间距，圆角和窗口圆角同心（窗口圆角减去间距，macOS 26 上是 8，最少 6），曲线与窗口一致；关掉回到上游贴边的样式 | 开 |
 | | 头像圆角：圆形、圆角或方形（重启后对已缓存的头像生效） | 圆形 |
-| | “未读消息”分隔改成一条细线，文字居中；有壁纸时文字放在和日期一样的小底色上 | — |
+| | “未读消息”分隔改成主题强调色的 2 像素细线，文字居中、同为强调色，不带底色 | — |
 | | 用输入法打字时，“输入消息…”占位文字在组字开始时就隐藏，不再和拼音重叠 | — |
 | | App 图标固定为 MonoBlack，去掉了上游的图标选择（设置 ▸ 外观、空聊天页卡片），也不再从 @macos_app_icons 频道下载图标 | — |
 | | 等宽字体：代码块和行内代码使用的字体名，留空用默认 | 默认 |
@@ -148,9 +148,10 @@ xattr -dr com.apple.quarantine IGram.app
 
 IGram 自己检查更新，不在电脑上常驻任何任务：
 
-- 每次打开 IGram、账号加载完 5 秒后，向 GitHub 查询 `master` 最新一次成功的 Build IGram 运行。如果它的提交和 `Info.plist` 里的 `IGramCommit` 不同，弹窗询问“更新 / 稍后”。菜单 Telegram ▸ Check for Updates… 也走这个检查（手动检查时会提示“已是最新版本”）。
-- 选“更新”后，IGram 运行应用里自带的 `Contents/Resources/IGramUpdater/update.sh prepare`：用 `gh` 下载产物，用钥匙串里的密码解密，再用本机的 Apple Development 证书和随包附带的 entitlements 签名，放到 `~/Library/Caches/IGramUpdater/staged/`。
-- 准备好后 IGram 退出，`update.sh install` 等它退出，把新版换到同一个文件夹里的 `IGram.app`（第一次会把 `Telegram.app` 换成 `IGram.app`），旧版留在 `~/Library/Caches/IGramUpdater/previous/`，然后重新打开 IGram。失败时弹窗提示，日志在 `~/Library/Logs/IGramUpdater.log`。
+- 启动时不检查。打开 设置 ▸ 更新（或菜单 Telegram ▸ Check for Updates…）时，向 GitHub 查询 `master` 最新一次成功的 Build IGram 运行，和 `Info.plist` 里的 `IGramCommit` 比较。页面显示当前版本和提交；有新构建时显示它的标题和提交，点“下载更新”开始；页面上的“检查更新”可随时再查。
+- 这个页面就是上游的 `settings.appupdate`，`AppUpdateViewController` 在 `IGramUpdater.isAvailable` 时改用 `IGramUpdater.libraries()` 提供状态和动作。
+- 点“下载更新”后，IGram 运行应用里自带的 `Contents/Resources/IGramUpdater/update.sh prepare`：用 `gh` 下载产物，用钥匙串里的密码解密，再用本机的 Apple Development 证书和随包附带的 entitlements 签名，放到 `~/Library/Caches/IGramUpdater/staged/`。
+- 准备好后 IGram 退出，`update.sh install` 等它退出，把新版换到同一个文件夹里的 `IGram.app`（第一次会把 `Telegram.app` 换成 `IGram.app`），旧版留在 `~/Library/Caches/IGramUpdater/previous/`，然后重新打开 IGram。失败时页面上显示错误，日志在 `~/Library/Logs/IGramUpdater.log`。
 - 需要本机已安装并登录 `gh`、安装 `7z`、钥匙串里有 Apple Development 证书。产物密码只需存一次：`bash scripts/igram-updater/set-password.sh`（存为钥匙串项目 `IGramUpdater` / `artifact-password`）。
 - CI 打包时把应用改名为 `IGram.app`，`CFBundleName` 和 `CFBundleDisplayName` 设为 IGram，写入 `IGramCommit` 和 `IGramRepository`，并带上更新脚本。Bundle ID 仍是 `ru.keepcoder.Telegram`，所以登录数据、设置和钥匙串都沿用原来的。
 - CI 用 `GITHUB` 编译条件构建，关闭官方 Telegram 的更新器，避免它把 IGram 换成官方版本。

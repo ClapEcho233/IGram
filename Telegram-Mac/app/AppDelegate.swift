@@ -1515,7 +1515,6 @@ class AppDelegate: NSResponder, NSApplicationDelegate, NSUserNotificationCenterD
                                 self.executeUrlAfterLogin = nil
                                 execute(inapp: inApp(for: executeUrlAfterLogin.nsstring, context: context.context))
                             }
-                            IGramRuntime.checkForUpdates?(self.window, false)
                             #if !APP_STORE
                             let netPrefs: Signal<PreferencesView, NoError> = context.context.account.postbox.preferencesView(keys: [PreferencesKeys.networkSettings])
                             let delayedNetPrefs: Signal<PreferencesView, NoError> = netPrefs |> delay(5.0, queue: Queue.mainQueue())
@@ -1821,10 +1820,6 @@ class AppDelegate: NSResponder, NSApplicationDelegate, NSUserNotificationCenterD
 
 
     @IBAction func checkForUpdates(_ sender: Any) {
-        if let check = IGramRuntime.checkForUpdates {
-            check(window, true)
-            return
-        }
         #if !APP_STORE
             if let controller = AppUpdateViewController(modal: true) as? ModalViewController {
                 showModal(with: controller, for: window)

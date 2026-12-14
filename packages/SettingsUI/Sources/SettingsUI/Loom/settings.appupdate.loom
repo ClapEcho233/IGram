@@ -38,7 +38,7 @@ SettingsScreen {
     }
     if update.status == "uptodate" {
         Card { ActionRow(title: l10n("AppUpdate.CheckForUpdates"), id: "check") }
-        Footer(text: l10n("AppUpdate.Uptodate"), bold: false)
+        Footer(text: update.text != "" ? update.text : l10n("AppUpdate.Uptodate"), bold: false)
     }
     if update.status == "checking" {
         Card { ActionRow(title: l10n("AppUpdate.RetrievingInfo"), id: "checking", color: "secondary") }
@@ -47,7 +47,7 @@ SettingsScreen {
         Card { ActionRow(title: l10n("AppUpdate.DownloadUpdate"), id: "download") }
     }
     if update.status == "downloading" {
-        Card { ActionRow(title: l10n("AppUpdate.Downloading") + "  " + downloadProgress(), id: "downloading", color: "secondary") }
+        Card { ActionRow(title: l10n("AppUpdate.Downloading") + (update.totalBytes > 0 ? "  " + downloadProgress() : ""), id: "downloading", color: "secondary") }
     }
     if update.status == "unarchiving" {
         Card { ActionRow(title: l10n("AppUpdate.Unarchiving"), id: "unarchiving", color: "secondary") }
