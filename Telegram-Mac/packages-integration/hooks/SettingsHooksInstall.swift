@@ -222,6 +222,7 @@ func installSettingsUIHooks() {
         #if APP_STORE
         return .single(nil)
         #else
+        if IGramUpdater.isAvailable { return IGramUpdater.rowState }
         return appUpdateStateSignal |> map { state in
             switch state.loadingState {
             case let .loading(_, current, total):

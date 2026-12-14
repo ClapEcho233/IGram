@@ -24,9 +24,8 @@ IGram 是 [telegram-macos](https://github.com/TelegramMessenger/telegram-macos) 
 | 外观 | 消息时间显示秒 | 关 |
 | | 服务消息显示时间 | 关 |
 | | 宽消息：气泡最大宽度放大到 1.6 倍 | 关 |
-| | 悬浮侧栏：恢复 Telegram 13.5.0 之前的悬浮侧栏，左侧聊天列表四周留 8 像素间距，圆角和窗口圆角同心（窗口圆角减去间距，macOS 26 上是 8，最少 6），曲线与窗口一致；关掉回到上游贴边的样式 | 开 |
+| | 悬浮侧栏：恢复 Telegram 13.5.0 之前的悬浮侧栏，左侧聊天列表四周留 8 像素间距、圆角 20（macOS 26 起），macOS 27 起把窗口圆角设回 28，两者同心，和 13.5.0 之前一样；关掉回到上游贴边的样式 | 开 |
 | | 头像圆角：圆形、圆角或方形（重启后对已缓存的头像生效） | 圆形 |
-| | “未读消息”分隔改成主题强调色的 2 像素细线，文字居中、同为强调色，不带底色 | — |
 | | 用输入法打字时，“输入消息…”占位文字在组字开始时就隐藏，不再和拼音重叠 | — |
 | | App 图标固定为 MonoBlack，去掉了上游的图标选择（设置 ▸ 外观、空聊天页卡片），也不再从 @macos_app_icons 频道下载图标 | — |
 | | 等宽字体：代码块和行内代码使用的字体名，留空用默认 | 默认 |
@@ -53,7 +52,7 @@ IGram 是 [telegram-macos](https://github.com/TelegramMessenger/telegram-macos) 
 
 - `packages/InAppSettings/Sources/InAppSettings/IGramSettings.swift`：设置存储
 - `Telegram-Mac/Assets.xcassets/IGramAppIcon.appiconset` 和 `packages/TelegramUtils/Sources/TelegramUtils/IGramAppIcon.swift`：固定的 App 图标（`common.xcconfig` 里 `TELEGRAM_APP_ICON = IGramAppIcon`），以及关掉图标选择的开关
-- `packages/TelegramUtils/Sources/TelegramUtils/IGramFloatingSidebar.swift`：悬浮侧栏的间距和圆角，挂在 `ApplicationContext`（`updateSplitChrome`、`applyWindowChrome`）和 `MainController_View.igramShellCorners`
+- `packages/TelegramUtils/Sources/TelegramUtils/IGramFloatingSidebar.swift`：悬浮侧栏的间距和圆角，挂在 `ApplicationContext`（`updateSplitChrome`、`applyWindowChrome`、`igramFloatingSidebarChanged`）和 `MainController_View.igramShellCorners`；窗口圆角用 `_setCornerRadius:`（通过 KVC 调用），关掉悬浮侧栏时恢复系统原值
 - `packages/TelegramUtils/Sources/TelegramUtils/IGramRuntime.swift`：幽灵模式、主播模式、删除标记、编辑记录存储，以及界面开关 `IGramInterface`（回复图案、相似频道、文件夹）
 - `packages/SettingsUI/Sources/SettingsUI/IGramSettingsSearch.swift`：设置搜索里的 IGram 选项
 - `packages/SettingsUI/Sources/SettingsUI/Loom/settings.igram.loom`、`igram.edithistory.loom` 和 `IGramSettingsLoomLibrary.swift`：设置页和编辑记录弹窗
@@ -62,7 +61,6 @@ IGram 是 [telegram-macos](https://github.com/TelegramMessenger/telegram-macos) 
 - `packages/SettingsUI/Sources/SettingsUI/Loom/igram.marks.loom`、`igram.filters.loom`、`igram.menu.loom`、`igram.font.loom`、`igram.openpeer.loom`：设置的子页面
 - `packages/ChatUI/Sources/ChatUI/IGramChatMenuItems.swift`：消息右键菜单（编辑记录、消息截图、回调数据、贴纸包作者、隐藏菜单项）、聊天标题菜单、发送前确认
 - `packages/ChatUI/Sources/ChatUI/Loom/igram.deleted.loom` 和 `IGramDeletedLoomLibrary.swift`：已删除的消息列表
-- `packages/ChatUI/Sources/ChatUI/IGramUnreadDivider.swift`：“未读消息”细线分隔，挂在 `ChatLoomDrawnService.unread` 和 `ChatLoomUnreadRowItem.text`
 - `packages/InputView/Sources/InputView/ChatInputTextView.swift`：`InputTextView.setMarkedText`/`unmarkText` 通知输入框刷新占位文字（`igramMarkedTextChanged`）
 - `packages/Localization/Sources/Localization/IGramLocalization.swift`：`IGram.*` 字符串的简体中文
 
@@ -148,7 +146,7 @@ xattr -dr com.apple.quarantine IGram.app
 
 IGram 自己检查更新，不在电脑上常驻任何任务：
 
-- 启动时不检查。打开 设置 ▸ 更新（或菜单 Telegram ▸ Check for Updates…）时，向 GitHub 查询 `master` 最新一次成功的 Build IGram 运行，和 `Info.plist` 里的 `IGramCommit` 比较。页面显示当前版本和提交；有新构建时显示它的标题和提交，点“下载更新”开始；页面上的“检查更新”可随时再查。
+- 启动时不检查。打开 设置 ▸ 更新（或菜单 Telegram ▸ Check for Updates…）时，向 GitHub 查询 `master` 最新一次成功的 Build IGram 运行，和 `Info.plist` 里的 `IGramCommit` 比较。页面显示当前版本和提交；有新构建时显示它的标题和提交，点“下载更新”开始；页面上的“检查更新”可随时再查。打开设置时（最多每小时一次）也会在后台静默查一次，有新构建就在“更新”一行显示小红点，不弹窗。
 - 这个页面就是上游的 `settings.appupdate`，`AppUpdateViewController` 在 `IGramUpdater.isAvailable` 时改用 `IGramUpdater.libraries()` 提供状态和动作。
 - 点“下载更新”后，IGram 运行应用里自带的 `Contents/Resources/IGramUpdater/update.sh prepare`：用 `gh` 下载产物，用钥匙串里的密码解密，再用本机的 Apple Development 证书和随包附带的 entitlements 签名，放到 `~/Library/Caches/IGramUpdater/staged/`。
 - 准备好后 IGram 退出，`update.sh install` 等它退出，把新版换到同一个文件夹里的 `IGram.app`（第一次会把 `Telegram.app` 换成 `IGram.app`），旧版留在 `~/Library/Caches/IGramUpdater/previous/`，然后重新打开 IGram。失败时页面上显示错误，日志在 `~/Library/Logs/IGramUpdater.log`。

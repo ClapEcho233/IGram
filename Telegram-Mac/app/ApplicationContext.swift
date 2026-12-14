@@ -1866,6 +1866,7 @@ final class AuthorizedApplicationContext: NSObject, LoomSplitViewDelegate {
             updateSplitChrome(for: split.layoutState, animated: true)
         }
         leftController.genericView.igramShellCorners(compact: appliedChromeMode == .compact)
+        IGramFloatingSidebar.applyWindowCorners(window, standard: appliedChromeMode != .compact)
     }
 
     private func applyWindowChrome(forState state: SplitViewState) {
@@ -1880,6 +1881,7 @@ final class AuthorizedApplicationContext: NSObject, LoomSplitViewDelegate {
         appliedChromeMode = mode
         leftController.genericView.igramShellCorners(compact: mode == .compact)
         window.applyChrome(mode)
+        IGramFloatingSidebar.applyWindowCorners(window, standard: mode == .standard)
         window.clampToScreen()
     }
 

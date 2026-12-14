@@ -22,6 +22,8 @@ public enum IGramUpdater {
     static let maxResponseSize = 4 << 20
     private static var isUpdating = false
     private static var pendingBuild: Build?
+    private static var lastQuietCheck: Date?
+    static let quietCheckInterval: TimeInterval = 60 * 60
     private static let statePromise = ValuePromise<AppUpdateLoomLibrary.State>(AppUpdateLoomLibrary.State(status: .checking), ignoreRepeated: true)
 
     static var repository: String {
@@ -58,6 +60,25 @@ public enum IGramUpdater {
         }, download: {
             IGramUpdater.download()
         }, install: {})
+    }
+
+    public static var rowState: Signal<Value?, NoError> {
+        return Signal { subscriber in
+            Queue.mainQueue().async {
+                if !isUpdating, isAvailable, lastQuietCheck.map({ Date().timeIntervalSince($0) >= quietCheckInterval }) ?? true {
+                    lastQuietCheck = Date()
+                    check()
+                }
+            }
+            return (statePromise.get() |> map { state -> Value? in
+                if case .available = state.status {
+                    return .record(["status": .string("available")])
+                }
+                return .record(["status": .string("idle")])
+            }).start(next: { value in
+                subscriber.putNext(value)
+            })
+        }
     }
 
     static func check() {

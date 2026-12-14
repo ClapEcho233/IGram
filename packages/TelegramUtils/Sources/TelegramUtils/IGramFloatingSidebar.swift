@@ -21,23 +21,31 @@ public enum IGramFloatingSidebar {
     }
 
     public static let gap: CGFloat = 8
-    static let minimumCornerRadius: CGFloat = 6
+    static let windowCornerRadius: Double = 28
+    private static var systemWindowCornerRadius: Double?
 
     public static var dualInsets: NSEdgeInsets {
         return isEnabled ? NSEdgeInsets(top: gap, left: gap, bottom: gap, right: 0) : NSEdgeInsets()
     }
 
-    public static var windowCornerRadius: CGFloat {
-        if #available(macOS 26.0, *) {
-            return 16
+    public static func applyWindowCorners(_ window: NSWindow, standard: Bool) {
+        guard #available(macOS 27.0, *) else {
+            return
         }
-        return 10
-    }
-
-    public static func panelCornerRadius(compact: Bool) -> CGFloat {
-        guard isEnabled, !compact else {
-            return 0
+        guard window.responds(to: Selector(("_setCornerRadius:"))) else {
+            return
         }
-        return max(windowCornerRadius - gap, minimumCornerRadius)
+        if systemWindowCornerRadius == nil, window.responds(to: Selector(("_cornerRadius"))) {
+            systemWindowCornerRadius = (window.value(forKey: "cornerRadius") as? NSNumber)?.doubleValue
+        }
+        let radius: Double
+        if isEnabled {
+            radius = standard && !window.styleMask.contains(.fullScreen) ? windowCornerRadius : 0
+        } else if let systemWindowCornerRadius {
+            radius = systemWindowCornerRadius
+        } else {
+            return
+        }
+        window.setValue(NSNumber(value: radius), forKey: "cornerRadius")
     }
 }

@@ -154,7 +154,7 @@ on menu(id) { settingsRoot.menu(id) }
 
 component Gap(height) { Spacer().frame(height: height) }
 
-component SectionRow(id, title, image, active = "", value = "", trailing = "", after = false, isNew = false, next = true, color = "text", imageColumn = nil, iconSize = 0) {
+component SectionRow(id, title, image, active = "", value = "", trailing = "", after = false, isNew = false, next = true, color = "text", imageColumn = nil, iconSize = 0, dot = false) {
     HStack(spacing: 0) {
         if image != "" {
             let name = icon(selected == id && active != "" ? active : image)
@@ -180,6 +180,7 @@ component SectionRow(id, title, image, active = "", value = "", trailing = "", a
         if selected != id {
             if value != "" { Text(value).font(size: 14).color(.secondary).lineLimit(1).padding(leading: 16, bottom: 1) }
             if trailing != "" { Image(icon(trailing)).padding(leading: 6) }
+            if dot { Circle().fill(.red).frame(width: 8, height: 8).margin(leading: 6).id("\(id)-dot") }
             if isNew { NewBadge().margin(leading: 6) } else if next { RowNext() }
         }
     }.padding(h: rowInset).frame(height: 41).fillWidth().background(selected == id ? "accent" : "#00000000").cornerRadius(20).pressColor(selected == id ? "accent" : "highlight").onTap { emit("open", id) }.onMenu { emit("menu", id) }.accessibility(title, role: "button", value: value, selected: selected == id).id(id)
@@ -445,7 +446,7 @@ ScrollView {
             SectionRow(id: "filters", title: l10n("AccountSettings.Filters"), image: "settingsFilters", active: "settingsFiltersActive")
         }
         if data.update != nil {
-            SectionRow(id: "update", title: l10n("AccountViewController.Update"), image: "settingsUpdate", active: "settingsUpdateActive", value: updateText(data.update))
+            SectionRow(id: "update", title: l10n("AccountViewController.Update"), image: "settingsUpdate", active: "settingsUpdateActive", value: updateText(data.update), dot: data.update.status == "available")
         }
         Gap(height: 20)
         if data.passport {

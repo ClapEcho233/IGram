@@ -186,7 +186,13 @@ struct ChatLoomDrawnService {
     }
 
     static func unread(_ item: ChatLoomUnreadRowItem, width: CGFloat, height: CGFloat) -> Self? {
-        igramUnread(item, width: width, height: height)
+        let metrics = ChatHistoryMetrics.current
+        let offset = item.hasVerticalTopic ? metrics.serviceVerticalTopicOffset : 0
+        guard let (background, origin) = unreadFrames(textSize: item.text.size, width: width, height: height, offset: offset) else { return nil }
+        var result = Self(kind: .unread, families: [])
+        result.layers.append(.fill(background, item.presentation.colors.grayBackground, radius: metrics.unreadRadius))
+        result.layers.append(.preparedText("u", item.text, origin))
+        return result
     }
 
     static func header(_ item: ChatLoomHistoryHeaderItem, width: CGFloat, height: CGFloat) -> Self {
