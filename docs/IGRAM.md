@@ -107,6 +107,8 @@ scripts/igram-core-patch.sh check
 - GitHub 的缓存按分支隔离：`master` 存的缓存所有分支都能用，`ci/**` 分支存的只有本分支能用。所以 `master` 至少要成功跑完一次 `frameworks` 任务。
 - 应用编译期间每 5 分钟打印一次 runner 的磁盘、内存压力、swap 和占用内存最多的进程（`scripts/ci/runner-health.sh`），失败或取消时再打印一次。
 - 托管 runner 只有 3 核 7 GB。“Resolve Package Graph” 要编译约 270 个本地包的 `Package.swift`，冷启动时 swap 会到 3 GB，机器卡到任务被取消。所以 `build` 任务会恢复 SwiftPM 的清单缓存（`~/Library/Caches/org.swift.swiftpm/manifests`），并且无论成功、失败还是取消都会保存一次：即使这次被取消，已编好的清单也会留给下一次。同时关闭 Spotlight 索引，减少额外的 IO。
+- SwiftPM 的清单缓存以环境变量为键，而 GitHub 每次运行都会设置不同的 `GITHUB_*`、`RUNNER_*`、`ACTIONS_*` 变量，导致缓存从来不命中、每次都重编所有清单（约 25 分钟）。所以 `scripts/ci/build-app.sh` 在去掉这些变量的环境里运行 `xcodebuild`，并在日志里打印传给它的变量名和值的摘要，方便对比两次运行。
+- Lean 同步核心代码（`SyncCore/SwiftPMGenerated` 和 `Sources/State/Core/SwiftPMGenerated`）生成一次约 8 分钟。上游脚本的时间戳在 CI 上永远对不上，所以每次都重新生成。`scripts/ci/lean-sync-core-cache.py` 按 telegram-ios 提交、IGram 的补丁和 SyncCore 包内容算缓存键，命中时恢复生成结果和 Lean 工具链，并替上游脚本写好时间戳，让它跳过生成。
 
 ### Secrets 与 Variables 配置
 

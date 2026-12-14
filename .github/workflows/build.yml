@@ -43,6 +43,10 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  LEAN_CACHE_PATHS: |
+    ~/Library/Caches/TelegramBuild/Lean
+    submodules/telegram-ios/submodules/TelegramCore/SyncCore/SwiftPMGenerated
+    submodules/telegram-ios/submodules/TelegramCore/Sources/State/Core/SwiftPMGenerated
   FRAMEWORK_CACHE_PATHS: |
     core-xprojects/*/build
     packages/WalletEngine/wallet_engineFFI.xcframework
@@ -257,12 +261,36 @@ jobs:
           key: ${{ needs.frameworks.outputs.key }}
           fail-on-cache-miss: true
 
+      # The Lean sync core sources take about 8 minutes to generate and
+      # only change with telegram-ios or IGram's patches to it.
+      - name: Compute Lean sync core cache key
+        id: lean-key
+        run: python3 -B scripts/ci/lean-sync-core-cache.py key
+
+      - name: Restore Lean sync core sources
+        id: lean-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.LEAN_CACHE_PATHS }}
+          key: ${{ steps.lean-key.outputs.key }}
+
+      - name: Reuse Lean sync core sources
+        if: steps.lean-cache.outputs.cache-hit == 'true'
+        run: python3 -B scripts/ci/lean-sync-core-cache.py stamp
+
       - name: Build native frameworks
         run: |
           set -euo pipefail
           export CMAKE_POLICY_VERSION_MINIMUM=3.5
           sh scripts/configure_frameworks.sh
           rm -rf "$HOME/Library/Caches/TelegramCI/Release/FrameworkDerivedData"
+
+      - name: Save Lean sync core sources
+        if: steps.lean-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.LEAN_CACHE_PATHS }}
+          key: ${{ steps.lean-key.outputs.key }}
 
       - name: Import signing certificate
         if: env.HAS_SIGNING_CERT == 'true'
