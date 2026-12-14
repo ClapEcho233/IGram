@@ -202,6 +202,8 @@ jobs:
       TELEGRAM_IOS_REF: ${{ inputs.telegram_ios_ref || vars.TELEGRAM_IOS_REF || '4334a025cfdfcbf10ed5d98d5f07914797e7c19f' }}
       LOOM_REF: ${{ inputs.loom_ref || vars.LOOM_REF || '' }}
       APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID || secrets.APPLE_TEAM_ID || '' }}
+      # YES reuses compiled code between builds (scripts/ci/compilation-cache.sh).
+      IGRAM_COMPILATION_CACHE: ${{ vars.IGRAM_COMPILATION_CACHE || 'YES' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -299,7 +301,23 @@ jobs:
           MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
         run: bash scripts/ci/setup-signing.sh
 
+      # Xcode's compilation cache, keyed on file contents: a build that
+      # changes a few files replays the other compile jobs from it.
+      - name: Restore compilation cache
+        if: env.IGRAM_COMPILATION_CACHE == 'YES'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/igram-cas-archive/cas.tar.zst
+          key: compilation-cache-v1-${{ env.XCODE_BUILD }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            compilation-cache-v1-${{ env.XCODE_BUILD }}-
+
+      - name: Unpack compilation cache
+        if: env.IGRAM_COMPILATION_CACHE == 'YES'
+        run: bash scripts/ci/compilation-cache.sh unpack
+
       - name: Build Telegram.app
+        id: app
         run: bash scripts/ci/build-app.sh
 
       - name: Report runner health
@@ -312,6 +330,18 @@ jobs:
         with:
           path: ~/Library/Caches/org.swift.swiftpm/manifests
           key: swiftpm-manifests-${{ env.XCODE_BUILD }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Pack compilation cache
+        id: cas-pack
+        if: always() && env.IGRAM_COMPILATION_CACHE == 'YES' && steps.app.outcome != 'skipped'
+        run: bash scripts/ci/compilation-cache.sh pack
+
+      - name: Save compilation cache
+        if: always() && steps.cas-pack.outputs.save == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/igram-cas-archive/cas.tar.zst
+          key: compilation-cache-v1-${{ env.XCODE_BUILD }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Package artifact
         id: package
@@ -348,6 +378,9 @@ jobs:
             echo "- Signed: \`${HAS_SIGNING_CERT:-false}\`"
             echo "- Encrypted artifact: \`${ENCRYPTED:-false}\`"
             echo "- Artifact: \`${ARTIFACT_NAME:-none}\`"
+            if [ -f build/compilation-cache.txt ]; then
+              echo "- $(cat build/compilation-cache.txt)"
+            fi
             if [ "${HAS_SIGNING_CERT:-false}" != "true" ]; then
               echo ""
               if [ -n "${APPLE_TEAM_ID:-}" ]; then

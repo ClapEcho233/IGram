@@ -23,6 +23,24 @@ if [ "${XCODE_MAJOR:-0}" -ge 27 ]; then
     args+=(MACOSX_DEPLOYMENT_TARGET=12.0)
 fi
 
+# Xcode's compilation cache replays compile jobs whose inputs haven't changed
+# since an earlier build; scripts/ci/compilation-cache.sh carries the store
+# between runs. Set the repository variable IGRAM_COMPILATION_CACHE to NO to
+# build without it.
+compilation_cache="${IGRAM_COMPILATION_CACHE:-YES}"
+cas_dir="${IGRAM_CAS_PATH:-$HOME/Library/Caches/IGramCompilationCache}"
+if [ "$compilation_cache" = "YES" ]; then
+    mkdir -p "$cas_dir"
+    args+=(
+        COMPILATION_CACHE_ENABLE_CACHING=YES
+        COMPILATION_CACHE_ENABLE_DIAGNOSTIC_REMARKS=YES
+        "COMPILATION_CACHE_CAS_PATH=$cas_dir"
+    )
+else
+    args+=(COMPILATION_CACHE_ENABLE_CACHING=NO)
+fi
+echo "Compilation cache: $compilation_cache ($cas_dir)"
+
 if [ "${HAS_SIGNING_CERT:-false}" = "true" ]; then
     args+=(
         CODE_SIGN_STYLE=Manual
@@ -56,8 +74,22 @@ echo "SwiftPM manifest cache before the build: $(du -sh "$manifests" 2>/dev/null
 echo "Environment passed to xcodebuild (name and value digest, to compare between runs):"
 env ${volatile[@]+"${volatile[@]}"} /bin/bash -c 'for name in $(compgen -e | LC_ALL=C sort); do [ "$name" = _ ] && continue; printf "  %s %s\n" "$name" "$(printf "%s" "${!name}" | shasum -a 256 | cut -c1-8)"; done'
 
-env ${volatile[@]+"${volatile[@]}"} xcodebuild "${args[@]}" build
+log="$root/build/xcodebuild.log"
+mkdir -p "$(dirname "$log")"
+start=$SECONDS
+env ${volatile[@]+"${volatile[@]}"} xcodebuild "${args[@]}" build 2>&1 | tee "$log"
+echo "xcodebuild took $(( (SECONDS - start) / 60 )) min."
 echo "SwiftPM manifest cache after the build: $(du -sh "$manifests" 2>/dev/null | cut -f1 || echo none)"
+
+# Count the compiler's cache remarks so each run shows how much it reused.
+# Swift prints one "replay output file" remark per output of a replayed job.
+if [ "$compilation_cache" = "YES" ]; then
+    hits="$(grep -ciE 'compile job cache hit|replay output file' "$log" || true)"
+    misses="$(grep -ciE 'cache miss' "$log" || true)"
+    summary="Compilation cache remarks: $hits hits, $misses misses; xcodebuild took $(( (SECONDS - start) / 60 )) min"
+    echo "$summary"
+    echo "$summary" > "$root/build/compilation-cache.txt"
+fi
 
 app_path="$root/build/DD/Build/Products/$configuration/Telegram.app"
 if [ ! -d "$app_path" ]; then
