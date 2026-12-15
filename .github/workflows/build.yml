@@ -18,6 +18,14 @@ on:
         description: Loom git ref
         type: string
         default: ''
+      compilation_cache:
+        description: Xcode compilation cache (auto follows the IGRAM_COMPILATION_CACHE variable)
+        type: choice
+        default: auto
+        options:
+          - auto
+          - 'YES'
+          - 'NO'
   push:
     branches:
       - master
@@ -203,11 +211,13 @@ jobs:
       LOOM_REF: ${{ inputs.loom_ref || vars.LOOM_REF || '' }}
       APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID || secrets.APPLE_TEAM_ID || '' }}
       # YES reuses compiled code between builds (scripts/ci/compilation-cache.sh).
-      # Off by default: the first build with it (run 49308902484) lost its
-      # runner 26 minutes into the app compile, most likely from running out
-      # of memory on the 7 GB runner. Set the repository variable to YES to
-      # try it again; the runner health log below then shows what happened.
-      IGRAM_COMPILATION_CACHE: ${{ vars.IGRAM_COMPILATION_CACHE || 'NO' }}
+      # The first build with it (run 49308902484) lost its runner 26 minutes
+      # into the app compile, most likely out of memory on the 7 GB runner.
+      # It now runs two compile tasks at a time under a memory guard that
+      # stops the build before the runner dies. Off until a manual run with
+      # compilation_cache YES succeeds; then set the repository variable
+      # IGRAM_COMPILATION_CACHE to YES.
+      IGRAM_COMPILATION_CACHE: ${{ (inputs.compilation_cache != 'auto' && inputs.compilation_cache) || vars.IGRAM_COMPILATION_CACHE || 'NO' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

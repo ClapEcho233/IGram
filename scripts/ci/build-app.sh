@@ -16,6 +16,9 @@ args=(
     -disableAutomaticPackageResolution
     ARCHS=arm64
     ONLY_ACTIVE_ARCH=YES
+    # The cloud build ships no dSYMs, and dsymutil on the app's large
+    # binaries costs minutes and memory at the end of every build.
+    DEBUG_INFORMATION_FORMAT=dwarf
     'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) GITHUB'
 )
 
@@ -29,7 +32,13 @@ fi
 # build without it.
 compilation_cache="${IGRAM_COMPILATION_CACHE:-YES}"
 cas_dir="${IGRAM_CAS_PATH:-$HOME/Library/Caches/IGramCompilationCache}"
+# The 3-CPU, 7 GB runner already drops to about a third of its memory free
+# with three whole-module Swift compiles at once. With the compilation cache
+# on, the first build also stores every output and lost its runner, so it
+# runs two compile tasks at a time (IGRAM_BUILD_JOBS overrides this).
+build_jobs="${IGRAM_BUILD_JOBS:-}"
 if [ "$compilation_cache" = "YES" ]; then
+    build_jobs="${build_jobs:-2}"
     mkdir -p "$cas_dir"
     args+=(
         COMPILATION_CACHE_ENABLE_CACHING=YES
@@ -39,7 +48,10 @@ if [ "$compilation_cache" = "YES" ]; then
 else
     args+=(COMPILATION_CACHE_ENABLE_CACHING=NO)
 fi
-echo "Compilation cache: $compilation_cache ($cas_dir)"
+if [ -n "$build_jobs" ]; then
+    args+=(-jobs "$build_jobs")
+fi
+echo "Compilation cache: $compilation_cache ($cas_dir), jobs: ${build_jobs:-default}"
 
 if [ "${HAS_SIGNING_CERT:-false}" = "true" ]; then
     args+=(
@@ -76,8 +88,15 @@ env ${volatile[@]+"${volatile[@]}"} /bin/bash -c 'for name in $(compgen -e | LC_
 
 log="$root/build/xcodebuild.log"
 mkdir -p "$(dirname "$log")"
+guard_flag="$root/build/memory-guard-stopped"
+rm -f "$guard_flag"
+bash "$root/scripts/ci/memory-guard.sh" "$guard_flag" &
+guard_pid=$!
+trap 'kill "$health_pid" "$guard_pid" 2>/dev/null || true' EXIT
 start=$SECONDS
-env ${volatile[@]+"${volatile[@]}"} xcodebuild "${args[@]}" build 2>&1 | tee "$log"
+status=0
+env ${volatile[@]+"${volatile[@]}"} xcodebuild "${args[@]}" build 2>&1 | tee "$log" || status=$?
+kill "$guard_pid" 2>/dev/null || true
 echo "xcodebuild took $(( (SECONDS - start) / 60 )) min."
 echo "SwiftPM manifest cache after the build: $(du -sh "$manifests" 2>/dev/null | cut -f1 || echo none)"
 
@@ -89,6 +108,15 @@ if [ "$compilation_cache" = "YES" ]; then
     summary="Compilation cache remarks: $hits hits, $misses misses; xcodebuild took $(( (SECONDS - start) / 60 )) min"
     echo "$summary"
     echo "$summary" > "$root/build/compilation-cache.txt"
+fi
+
+if [ -f "$guard_flag" ]; then
+    echo "Build stopped by the memory guard: $(cat "$guard_flag")" >&2
+    echo "Stopped by the memory guard: $(cat "$guard_flag")" >> "$root/build/compilation-cache.txt"
+    exit 1
+fi
+if [ "$status" -ne 0 ]; then
+    exit "$status"
 fi
 
 app_path="$root/build/DD/Build/Products/$configuration/Telegram.app"
