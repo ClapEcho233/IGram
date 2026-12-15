@@ -203,7 +203,11 @@ jobs:
       LOOM_REF: ${{ inputs.loom_ref || vars.LOOM_REF || '' }}
       APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID || secrets.APPLE_TEAM_ID || '' }}
       # YES reuses compiled code between builds (scripts/ci/compilation-cache.sh).
-      IGRAM_COMPILATION_CACHE: ${{ vars.IGRAM_COMPILATION_CACHE || 'YES' }}
+      # Off by default: the first build with it (run 49308902484) lost its
+      # runner 26 minutes into the app compile, most likely from running out
+      # of memory on the 7 GB runner. Set the repository variable to YES to
+      # try it again; the runner health log below then shows what happened.
+      IGRAM_COMPILATION_CACHE: ${{ vars.IGRAM_COMPILATION_CACHE || 'NO' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -316,6 +320,13 @@ jobs:
         if: env.IGRAM_COMPILATION_CACHE == 'YES'
         run: bash scripts/ci/compilation-cache.sh unpack
 
+      # When the runner stalls, GitHub often loses the whole job log. Keep a
+      # separate memory, swap and disk log so a failed run can be diagnosed.
+      - name: Start runner health log
+        run: |
+          mkdir -p build
+          nohup bash scripts/ci/runner-health.sh watch 60 > build/runner-health.log 2>&1 &
+
       - name: Build Telegram.app
         id: app
         run: bash scripts/ci/build-app.sh
@@ -342,6 +353,23 @@ jobs:
         with:
           path: ~/igram-cas-archive/cas.tar.zst
           key: compilation-cache-v1-${{ env.XCODE_BUILD }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Collect failure diagnostics
+        if: failure() || cancelled()
+        run: |
+          mkdir -p build/diagnostics
+          cp build/runner-health.log build/diagnostics/ 2>/dev/null || true
+          tail -n 20000 build/xcodebuild.log > build/diagnostics/xcodebuild-tail.log 2>/dev/null || true
+          bash scripts/ci/runner-health.sh > build/diagnostics/runner-health-final.log 2>&1 || true
+
+      - name: Upload failure diagnostics
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/diagnostics
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Package artifact
         id: package
