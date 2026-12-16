@@ -74,10 +74,16 @@ trap 'kill "$health_pid" 2>/dev/null || true' EXIT
 # file paths, ...), so the cache never matched and every build compiled all
 # ~270 Package.swift files again (about 25 minutes). No manifest or build
 # phase reads these, so run xcodebuild without them.
+#
+# Any new variable has the same effect: IGRAM_COMPILATION_CACHE alone made
+# every manifest miss, and the 25-minute recompile pushed the 7 GB runner
+# 3 GB into swap until GitHub cancelled the job (runs 49308902484 and
+# 49559526343). IGRAM_* settings are read by these scripts, not by Xcode,
+# so they stay out too. Keep new workflow variables under that prefix.
 volatile=()
 while IFS= read -r name; do
     case "$name" in
-        GITHUB_*|RUNNER_*|ACTIONS_*|INVOCATION_ID|JOURNAL_STREAM) volatile+=(-u "$name") ;;
+        GITHUB_*|RUNNER_*|ACTIONS_*|INVOCATION_ID|JOURNAL_STREAM|IGRAM_*) volatile+=(-u "$name") ;;
     esac
 done < <(compgen -e)
 

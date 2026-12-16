@@ -9,15 +9,19 @@
 #
 # Stops xcodebuild after IGRAM_MEMORY_GUARD_CHECKS checks in a row (15 s
 # apart) with system-wide free memory at or under IGRAM_MEMORY_GUARD_FREE
-# percent, or at once when swap use passes IGRAM_MEMORY_GUARD_SWAP_MB.
+# percent, or as many checks in a row with swap use over
+# IGRAM_MEMORY_GUARD_SWAP_MB. macOS kept reporting about 30% free while it
+# swapped 3 GB, so swap is the signal that matters; a normal build stays
+# under 0.5 GB.
 set -uo pipefail
 
 flag="${1:?usage: memory-guard.sh <flag-file>}"
 min_free="${IGRAM_MEMORY_GUARD_FREE:-8}"
 needed="${IGRAM_MEMORY_GUARD_CHECKS:-4}"
-max_swap_mb="${IGRAM_MEMORY_GUARD_SWAP_MB:-6144}"
+max_swap_mb="${IGRAM_MEMORY_GUARD_SWAP_MB:-2560}"
 
 low=0
+swapping=0
 while true; do
     sleep 15
     free="$(memory_pressure -Q 2>/dev/null | awk -F': ' '/free percentage/ { gsub("%", "", $2); print $2 }')"
@@ -29,11 +33,16 @@ while true; do
     else
         low=0
     fi
+    if [ "$swap_mb" -gt "$max_swap_mb" ]; then
+        swapping=$((swapping + 1))
+    else
+        swapping=0
+    fi
     reason=""
     if [ "$low" -ge "$needed" ]; then
         reason="free memory at ${free}% for $((needed * 15)) s"
-    elif [ "$swap_mb" -gt "$max_swap_mb" ]; then
-        reason="swap use at ${swap_mb} MB"
+    elif [ "$swapping" -ge "$needed" ]; then
+        reason="swap use over ${max_swap_mb} MB for $((needed * 15)) s (now ${swap_mb} MB)"
     fi
     if [ -n "$reason" ]; then
         echo "::error::Memory guard stopped xcodebuild: $reason. The runner would otherwise stop responding."
